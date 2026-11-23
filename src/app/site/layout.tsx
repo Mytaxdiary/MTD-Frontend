@@ -55,6 +55,9 @@ export const metadata: Metadata = {
     description,
   },
   robots: { index: true, follow: true },
+  verification: {
+    google: 'H-vxDgUj8fAAEbe0jjRDX3M0Ir6WJ-mhFTDDOfh0cy0',
+  },
 }
 
 export default function MarketingSiteLayout({ children }: { children: ReactNode }) {
