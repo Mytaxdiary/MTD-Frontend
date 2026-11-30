@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { useRouter } from 'next/navigation'
 import B from '@/styles/theme'
 import {
@@ -22,6 +22,10 @@ function formatDate(iso: string): string {
   }
 }
 
+function errMsg(err: unknown, fallback: string): string {
+  return err instanceof Error ? err.message : fallback
+}
+
 export default function OutreachProspectsPage() {
   const router = useRouter()
   const [search, setSearch] = useState('')
@@ -31,6 +35,14 @@ export default function OutreachProspectsPage() {
   const [data, setData] = useState<PageResult<OutreachContact> | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [showCreate, setShowCreate] = useState(false)
+  const [creating, setCreating] = useState(false)
+  const [createError, setCreateError] = useState<string | null>(null)
+  const [firmName, setFirmName] = useState('')
+  const [firmDomain, setFirmDomain] = useState('')
+  const [email, setEmail] = useState('')
+  const [firstName, setFirstName] = useState('')
+  const [lastName, setLastName] = useState('')
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -44,7 +56,7 @@ export default function OutreachProspectsPage() {
       })
       setData(res)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load prospects')
+      setError(errMsg(err, 'Failed to load prospects'))
       setData(null)
     } finally {
       setLoading(false)
@@ -55,18 +67,145 @@ export default function OutreachProspectsPage() {
     void load()
   }, [load])
 
+  const createProspect = async (ev: React.FormEvent) => {
+    ev.preventDefault()
+    if (!firmName.trim() || !email.trim()) {
+      setCreateError('Firm name and contact email are required.')
+      return
+    }
+    setCreating(true)
+    setCreateError(null)
+    try {
+      const firm = await outreachService.createFirm({
+        name: firmName.trim(),
+        domain: firmDomain.trim() || undefined,
+      })
+      const contact = await outreachService.createContact({
+        firmId: firm.id,
+        email: email.trim(),
+        firstName: firstName.trim() || undefined,
+        lastName: lastName.trim() || undefined,
+      })
+      setFirmName('')
+      setFirmDomain('')
+      setEmail('')
+      setFirstName('')
+      setLastName('')
+      setShowCreate(false)
+      router.push(`/admin/outreach/prospects/${contact.id}`)
+    } catch (err) {
+      setCreateError(errMsg(err, 'Could not create prospect'))
+    } finally {
+      setCreating(false)
+    }
+  }
+
   const items = data?.items ?? []
 
   return (
     <div style={{ padding: '28px 32px', maxWidth: 1200 }}>
-      <div style={{ marginBottom: 20 }}>
-        <h1 style={{ fontSize: 22, fontWeight: 700, margin: '0 0 6px', color: B.text }}>
-          Outreach prospects
-        </h1>
-        <p style={{ margin: 0, fontSize: 14, color: B.muted }}>
-          Contacts for cold / trial sequences. Uses platform admin login.
-        </p>
+      <div
+        style={{
+          marginBottom: 20,
+          display: 'flex',
+          justifyContent: 'space-between',
+          gap: 12,
+          flexWrap: 'wrap',
+          alignItems: 'flex-start',
+        }}
+      >
+        <div>
+          <h1 style={{ fontSize: 22, fontWeight: 700, margin: '0 0 6px', color: B.text }}>
+            Outreach prospects
+          </h1>
+          <p style={{ margin: 0, fontSize: 14, color: B.muted }}>
+            Create firm + contact, then open the prospect to assign a sequence and release.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowCreate((v) => !v)}
+          style={{
+            padding: '8px 14px',
+            borderRadius: 8,
+            border: 'none',
+            background: B.primaryBtn,
+            color: '#fff',
+            fontWeight: 600,
+            cursor: 'pointer',
+          }}
+        >
+          {showCreate ? 'Close form' : 'New prospect'}
+        </button>
       </div>
+
+      {showCreate && (
+        <form
+          onSubmit={createProspect}
+          style={{
+            border: `1px solid ${B.border}`,
+            borderRadius: 12,
+            background: '#fff',
+            padding: 16,
+            marginBottom: 20,
+            display: 'grid',
+            gap: 10,
+            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+          }}
+        >
+          <input
+            value={firmName}
+            onChange={(e) => setFirmName(e.target.value)}
+            placeholder="Firm name *"
+            required
+            style={inputStyle}
+          />
+          <input
+            value={firmDomain}
+            onChange={(e) => setFirmDomain(e.target.value)}
+            placeholder="Firm domain (optional)"
+            style={inputStyle}
+          />
+          <input
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="Contact email *"
+            type="email"
+            required
+            style={inputStyle}
+          />
+          <input
+            value={firstName}
+            onChange={(e) => setFirstName(e.target.value)}
+            placeholder="First name"
+            style={inputStyle}
+          />
+          <input
+            value={lastName}
+            onChange={(e) => setLastName(e.target.value)}
+            placeholder="Last name"
+            style={inputStyle}
+          />
+          <button
+            type="submit"
+            disabled={creating}
+            style={{
+              padding: '8px 14px',
+              borderRadius: 8,
+              border: 'none',
+              background: B.primaryBtn,
+              color: '#fff',
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            {creating ? 'Creating…' : 'Create prospect'}
+          </button>
+          {createError && (
+            <p style={{ gridColumn: '1 / -1', color: B.redText, margin: 0 }}>{createError}</p>
+          )}
+        </form>
+      )}
 
       <form
         onSubmit={(ev) => {
@@ -127,9 +266,7 @@ export default function OutreachProspectsPage() {
         </button>
       </form>
 
-      {error && (
-        <p style={{ color: B.redText, marginBottom: 12 }}>{error}</p>
-      )}
+      {error && <p style={{ color: B.redText, marginBottom: 12 }}>{error}</p>}
       {loading && <p style={{ color: B.muted }}>Loading…</p>}
 
       {!loading && (
@@ -172,7 +309,7 @@ export default function OutreachProspectsPage() {
               {items.length === 0 && (
                 <tr>
                   <td colSpan={6} style={{ padding: 24, color: B.muted }}>
-                    No prospects yet. Create firms/contacts via API or seed data.
+                    No prospects yet. Use <strong>New prospect</strong> to add firm + contact.
                   </td>
                 </tr>
               )}
@@ -206,4 +343,10 @@ export default function OutreachProspectsPage() {
       )}
     </div>
   )
+}
+
+const inputStyle: CSSProperties = {
+  padding: '8px 12px',
+  borderRadius: 8,
+  border: '1px solid #ddd',
 }

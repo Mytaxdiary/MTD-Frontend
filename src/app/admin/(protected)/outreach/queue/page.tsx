@@ -5,12 +5,18 @@ import { useRouter } from 'next/navigation'
 import B from '@/styles/theme'
 import { outreachService, type OutreachTask } from '@/services/outreach.service'
 
+function errMsg(err: unknown, fallback: string): string {
+  return err instanceof Error ? err.message : fallback
+}
+
 export default function OutreachQueuePage() {
   const router = useRouter()
   const [items, setItems] = useState<OutreachTask[]>([])
   const [asOf, setAsOf] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
+  const [skipId, setSkipId] = useState<string | null>(null)
+  const [skipReason, setSkipReason] = useState('')
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -20,7 +26,7 @@ export default function OutreachQueuePage() {
       setItems(res.items ?? [])
       setAsOf(res.asOf ?? null)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load queue')
+      setError(errMsg(err, 'Failed to load queue'))
       setItems([])
     } finally {
       setLoading(false)
@@ -31,12 +37,17 @@ export default function OutreachQueuePage() {
     void load()
   }, [load])
 
-  const complete = async (id: string, status: 'done' | 'skipped') => {
+  const complete = async (id: string, status: 'done' | 'skipped', reason?: string) => {
     try {
-      await outreachService.updateTask(id, { status })
+      await outreachService.updateTask(id, {
+        status,
+        skipReason: status === 'skipped' ? reason || 'Skipped from queue' : undefined,
+      })
+      setSkipId(null)
+      setSkipReason('')
       await load()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Update failed')
+      setError(errMsg(err, 'Update failed'))
     }
   }
 
@@ -46,7 +57,7 @@ export default function OutreachQueuePage() {
         Today queue
       </h1>
       <p style={{ margin: '0 0 16px', fontSize: 14, color: B.muted }}>
-        Open tasks due today or earlier
+        Open tasks due today or earlier. For replies, open the prospect and use Log reply.
         {asOf ? ` · as of ${new Date(asOf).toLocaleString('en-GB')}` : ''}
       </p>
 
@@ -66,26 +77,66 @@ export default function OutreachQueuePage() {
               borderRadius: 12,
               padding: 14,
               background: '#fff',
-              display: 'flex',
-              justifyContent: 'space-between',
-              gap: 12,
-              flexWrap: 'wrap',
             }}
           >
-            <div>
-              <div style={{ fontWeight: 700, color: B.text }}>
-                {t.type} · priority {t.priority}
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                gap: 12,
+                flexWrap: 'wrap',
+              }}
+            >
+              <div>
+                <div style={{ fontWeight: 700, color: B.text }}>
+                  {t.type} · priority {t.priority}
+                </div>
+                <div style={{ fontSize: 13, color: B.muted, marginTop: 4 }}>
+                  {t.contact?.email || t.contactId} · due{' '}
+                  {new Date(t.dueAt).toLocaleString('en-GB')}
+                </div>
+                {t.suggestedTemplate && (
+                  <div style={{ fontSize: 12, color: B.muted, marginTop: 4 }}>
+                    Suggested: {t.suggestedTemplate.handbookCode} — {t.suggestedTemplate.name}
+                  </div>
+                )}
               </div>
-              <div style={{ fontSize: 13, color: B.muted, marginTop: 4 }}>
-                {t.contact?.email || t.contactId} · due{' '}
-                {new Date(t.dueAt).toLocaleString('en-GB')}
-              </div>
-            </div>
-            <div style={{ display: 'flex', gap: 8 }}>
-              {t.contactId && (
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                {t.contactId && (
+                  <button
+                    type="button"
+                    onClick={() => router.push(`/admin/outreach/prospects/${t.contactId}`)}
+                    style={{
+                      padding: '6px 10px',
+                      borderRadius: 8,
+                      border: `1px solid ${B.border}`,
+                      background: '#fff',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {t.type === 'reply' ? 'Log reply' : 'Open'}
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={() => router.push(`/admin/outreach/prospects/${t.contactId}`)}
+                  onClick={() => void complete(t.id, 'done')}
+                  style={{
+                    padding: '6px 10px',
+                    borderRadius: 8,
+                    border: 'none',
+                    background: B.primaryBtn,
+                    color: '#fff',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Done
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSkipId(t.id)
+                    setSkipReason('')
+                  }}
                   style={{
                     padding: '6px 10px',
                     borderRadius: 8,
@@ -94,37 +145,53 @@ export default function OutreachQueuePage() {
                     cursor: 'pointer',
                   }}
                 >
-                  Open
+                  Skip
                 </button>
-              )}
-              <button
-                type="button"
-                onClick={() => void complete(t.id, 'done')}
-                style={{
-                  padding: '6px 10px',
-                  borderRadius: 8,
-                  border: 'none',
-                  background: B.primaryBtn,
-                  color: '#fff',
-                  cursor: 'pointer',
-                }}
-              >
-                Done
-              </button>
-              <button
-                type="button"
-                onClick={() => void complete(t.id, 'skipped')}
-                style={{
-                  padding: '6px 10px',
-                  borderRadius: 8,
-                  border: `1px solid ${B.border}`,
-                  background: '#fff',
-                  cursor: 'pointer',
-                }}
-              >
-                Skip
-              </button>
+              </div>
             </div>
+            {skipId === t.id && (
+              <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
+                <input
+                  value={skipReason}
+                  onChange={(e) => setSkipReason(e.target.value)}
+                  placeholder="Skip reason"
+                  style={{
+                    flex: 1,
+                    minWidth: 180,
+                    padding: '6px 10px',
+                    borderRadius: 8,
+                    border: `1px solid ${B.border}`,
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => void complete(t.id, 'skipped', skipReason.trim())}
+                  style={{
+                    padding: '6px 10px',
+                    borderRadius: 8,
+                    border: 'none',
+                    background: B.primaryBtn,
+                    color: '#fff',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Confirm skip
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSkipId(null)}
+                  style={{
+                    padding: '6px 10px',
+                    borderRadius: 8,
+                    border: `1px solid ${B.border}`,
+                    background: '#fff',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Cancel
+                </button>
+              </div>
+            )}
           </div>
         ))}
       </div>

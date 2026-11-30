@@ -170,6 +170,12 @@ export const outreachService = {
       .then(unwrap)
   },
 
+  assignSequence(id: string, body: { sequenceId: string }) {
+    return axiosClient
+      .post<ApiEnvelope<OutreachContact>>(`/outreach/contacts/${id}/assign-sequence`, body)
+      .then(unwrap)
+  },
+
   releaseContact(id: string) {
     return axiosClient
       .post<ApiEnvelope<OutreachContact>>(`/outreach/contacts/${id}/release`)
@@ -185,6 +191,22 @@ export const outreachService = {
   stopSequence(id: string, reason?: string) {
     return axiosClient
       .post<ApiEnvelope<unknown>>(`/outreach/contacts/${id}/stop-sequence`, { reason })
+      .then(unwrap)
+  },
+
+  createTouchpoint(body: {
+    contactId?: string
+    firmId?: string
+    channel: string
+    direction: string
+    eventType: string
+    summary?: string
+    responseCategory?: string
+    sequenceId?: string
+    stepNumber?: number
+  }) {
+    return axiosClient
+      .post<ApiEnvelope<OutreachTouchpoint>>('/outreach/touchpoints', body)
       .then(unwrap)
   },
 
@@ -240,6 +262,15 @@ export const outreachService = {
       .then(unwrap)
   },
 
+  updateSuppression(
+    id: string,
+    body: { reason?: string; notes?: string; scope?: string },
+  ) {
+    return axiosClient
+      .patch<ApiEnvelope<OutreachSuppression>>(`/outreach/suppressions/${id}`, body)
+      .then(unwrap)
+  },
+
   deleteSuppression(id: string) {
     return axiosClient
       .delete<ApiEnvelope<unknown>>(`/outreach/suppressions/${id}`)
@@ -272,7 +303,14 @@ export const outreachService = {
 
   releaseCampaign(id: string) {
     return axiosClient
-      .post<ApiEnvelope<OutreachCampaign>>(`/outreach/campaigns/${id}/release`)
+      .post<
+        ApiEnvelope<{
+          campaign: OutreachCampaign
+          blockedCount: number
+          blocked: Array<{ contactId: string; email: string; detail: string }>
+          note?: string
+        }>
+      >(`/outreach/campaigns/${id}/release`)
       .then(unwrap)
   },
 
