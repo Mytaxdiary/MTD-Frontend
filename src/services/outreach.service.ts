@@ -240,6 +240,12 @@ export const outreachService = {
       .then(unwrap)
   },
 
+  getTemplate(id: string) {
+    return axiosClient
+      .get<ApiEnvelope<OutreachTemplate>>(`/outreach/templates/${id}`)
+      .then(unwrap)
+  },
+
   listSuppressions(params?: {
     page?: number
     limit?: number
