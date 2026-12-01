@@ -236,16 +236,25 @@ export default function OutreachProspectDetailPage() {
             </select>
             <button
               type="button"
-              disabled={busy || !sequenceId}
+              disabled={
+                busy || !sequenceId || data.currentSequenceId === sequenceId
+              }
+              title={
+                data.currentSequenceId === sequenceId
+                  ? 'Already on this sequence'
+                  : undefined
+              }
               onClick={() =>
                 run(
                   () => outreachService.assignSequence(id, { sequenceId }),
                   'Sequence assigned (send still held)',
                 )
               }
-              style={btnStyle(B)}
+              style={btnStyle(B, false, data.currentSequenceId === sequenceId)}
             >
-              Assign sequence
+              {data.currentSequenceId === sequenceId
+                ? 'Already on this sequence'
+                : 'Assign sequence'}
             </button>
             <button
               type="button"
@@ -387,15 +396,20 @@ export default function OutreachProspectDetailPage() {
   )
 }
 
-function btnStyle(B: typeof import('@/styles/theme').default, ghost = false) {
+function btnStyle(
+  B: typeof import('@/styles/theme').default,
+  ghost = false,
+  muted = false,
+) {
   return {
     padding: '8px 12px',
     borderRadius: 8,
-    border: ghost ? `1px solid ${B.border}` : 'none',
-    background: ghost ? '#fff' : B.primaryBtn,
-    color: ghost ? B.text : '#fff',
+    border: ghost || muted ? `1px solid ${B.border}` : 'none',
+    background: muted ? B.surface : ghost ? '#fff' : B.primaryBtn,
+    color: muted || ghost ? B.text : '#fff',
     fontWeight: 600,
-    cursor: 'pointer',
+    cursor: muted ? 'default' : 'pointer',
     fontSize: 13,
+    opacity: muted ? 0.85 : 1,
   } as const
 }
