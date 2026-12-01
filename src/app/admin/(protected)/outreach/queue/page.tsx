@@ -13,6 +13,8 @@ export default function OutreachQueuePage() {
   const router = useRouter()
   const [items, setItems] = useState<OutreachTask[]>([])
   const [asOf, setAsOf] = useState<string | null>(null)
+  const [cutoff, setCutoff] = useState<string | null>(null)
+  const [queueTz, setQueueTz] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [skipId, setSkipId] = useState<string | null>(null)
@@ -25,6 +27,8 @@ export default function OutreachQueuePage() {
       const res = await outreachService.todayQueue()
       setItems(res.items ?? [])
       setAsOf(res.asOf ?? null)
+      setCutoff(res.cutoff ?? null)
+      setQueueTz(res.timeZone ?? null)
     } catch (err) {
       setError(errMsg(err, 'Failed to load queue'))
       setItems([])
@@ -57,8 +61,11 @@ export default function OutreachQueuePage() {
         Today queue
       </h1>
       <p style={{ margin: '0 0 16px', fontSize: 14, color: B.muted }}>
-        Open tasks due today or earlier. For replies, open the prospect and use Log reply.
+        Open tasks due through end of today ({queueTz || 'Europe/London'}), with a short
+        buffer so same-day demos still show across time zones. For replies, open the
+        prospect and use Log reply.
         {asOf ? ` · as of ${new Date(asOf).toLocaleString('en-GB')}` : ''}
+        {cutoff ? ` · includes due by ${new Date(cutoff).toLocaleString('en-GB')}` : ''}
       </p>
 
       {error && <p style={{ color: B.redText }}>{error}</p>}

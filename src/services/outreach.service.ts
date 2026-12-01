@@ -224,7 +224,14 @@ export const outreachService = {
 
   todayQueue() {
     return axiosClient
-      .get<ApiEnvelope<{ items: OutreachTask[]; asOf: string }>>('/outreach/tasks/today')
+      .get<
+        ApiEnvelope<{
+          items: OutreachTask[]
+          asOf: string
+          cutoff?: string
+          timeZone?: string
+        }>
+      >('/outreach/tasks/today')
       .then(unwrap)
   },
 
