@@ -163,27 +163,23 @@ export default function ConnectedAccountsCard() {
   }, [searchParams, load])
 
   const google = data?.providers.find((p) => p.provider === 'google')
-  const microsoft = data?.providers.find((p) => p.provider === 'microsoft')
+  // const microsoft = data?.providers.find((p) => p.provider === 'microsoft')
 
   async function unlink(provider: ProviderKey) {
-    const can =
-      provider === 'google' ? data?.canUnlinkGoogle : data?.canUnlinkMicrosoft
-    if (!can) return
-    const label = provider === 'google' ? 'Google' : 'Microsoft'
-    const ok = window.confirm(`Unlink ${label} from this account?`)
+    // Microsoft unlink paused with the UI — Google only for now
+    if (provider !== 'google') return
+    if (!data?.canUnlinkGoogle) return
+    const ok = window.confirm('Unlink Google from this account?')
     if (!ok) return
     setBusyProvider(provider)
     setError(null)
     setSuccess(null)
     try {
-      const res =
-        provider === 'google'
-          ? await authService.unlinkGoogle()
-          : await authService.unlinkMicrosoft()
+      const res = await authService.unlinkGoogle()
       setSuccess(res.message)
       await load()
     } catch (err) {
-      setError(err instanceof Error ? err.message : `Could not unlink ${label}.`)
+      setError(err instanceof Error ? err.message : 'Could not unlink Google.')
     } finally {
       setBusyProvider(null)
     }
@@ -202,8 +198,7 @@ export default function ConnectedAccountsCard() {
       <div style={{ padding: '14px 20px', borderBottom: `1px solid ${B.border}` }}>
         <div style={{ fontSize: 16, fontWeight: 700 }}>Connected accounts</div>
         <div style={{ fontSize: 13, color: B.muted, marginTop: 4 }}>
-          Link Google or Microsoft to sign in faster. You can unlink later if you still have a
-          password.
+          Link Google to sign in faster. You can unlink later if you still have a password.
         </div>
       </div>
 
@@ -254,8 +249,8 @@ export default function ConnectedAccountsCard() {
               onUnlink={() => void unlink('google')}
             />
 
+            {/* Microsoft paused (Farhan): no MyTaxDiary Microsoft/Entra account yet — re-enable later
             <div style={{ margin: '18px 0', borderTop: `1px solid ${B.border}` }} />
-
             <ProviderRow
               label="Microsoft"
               linked={Boolean(microsoft)}
@@ -266,6 +261,7 @@ export default function ConnectedAccountsCard() {
               busy={busyProvider === 'microsoft'}
               onUnlink={() => void unlink('microsoft')}
             />
+            */}
           </>
         )}
       </div>

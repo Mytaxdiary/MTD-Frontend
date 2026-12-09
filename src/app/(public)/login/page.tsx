@@ -21,7 +21,7 @@ const SOCIAL_ERROR_COPY: Record<string, string> = {
   admin_not_allowed: 'Platform admins must use the admin sign-in page.',
   already_linked_other: 'That social account is already linked to another user.',
   already_linked: 'A different social account for this provider is already linked to this user.',
-  email_unverified: 'Please use a verified email address with Google or Microsoft.',
+  email_unverified: 'Please use a verified Google email address.',
   trial_domain_used:
     'A free trial was already used for this email domain. Please subscribe or contact support.',
   conflict: 'Could not create or sign in with that social account. Try email/password instead.',

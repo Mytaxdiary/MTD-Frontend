@@ -32,8 +32,8 @@ export default function SSOPlaceholder({
 
   const hint =
     mode === 'register'
-      ? 'Create your firm with Google or Microsoft in one click. You can finish firm details after signup.'
-      : 'New firms, existing users, and invited staff can use Google or Microsoft.'
+      ? 'Create your firm with Google in one click. You can finish firm details after signup.'
+      : 'New firms, existing users, and invited staff can use Google.'
 
   return (
     <>
@@ -49,9 +49,11 @@ export default function SSOPlaceholder({
         <a href={authService.googleLoginUrl(returnPath)} style={btnStyle}>
           <span style={{ fontSize: 15, fontWeight: 700 }}>G</span> Continue with Google
         </a>
+        {/* Microsoft paused (Farhan): no MyTaxDiary Microsoft/Entra account yet — re-enable later
         <a href={authService.microsoftLoginUrl(returnPath)} style={btnStyle}>
           <span style={{ fontSize: 14 }}>⊞</span> Microsoft
         </a>
+        */}
       </div>
       <div style={{ textAlign: 'center', marginTop: 10, fontSize: 11, color: B.light, lineHeight: 1.45 }}>
         {hint}

@@ -24,7 +24,7 @@ interface FormFields {
 type FormErrors = Partial<Record<keyof FormFields, string>>
 
 const SOCIAL_ERROR_COPY: Record<string, string> = {
-  email_unverified: 'Please use a verified Google or Microsoft email address.',
+  email_unverified: 'Please use a verified Google email address.',
   trial_domain_used:
     'A free trial was already used for this email domain. Please subscribe or contact support.',
   conflict: 'Could not create an account with this social email. Try email signup instead.',
