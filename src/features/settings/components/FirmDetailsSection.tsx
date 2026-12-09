@@ -86,6 +86,24 @@ export default function FirmDetailsSection() {
           <div style={{ fontSize: 14, color: B.muted, padding: '12px 0' }}>Loading...</div>
         ) : (
           <>
+            {firmDetails?.needsFirmDetails && (
+              <div
+                style={{
+                  marginBottom: 16,
+                  padding: '10px 12px',
+                  borderRadius: 8,
+                  background: B.amberBg,
+                  border: `1px solid ${B.amber}`,
+                  color: B.amberText,
+                  fontSize: 13,
+                  lineHeight: 1.45,
+                }}
+              >
+                Fill in firm name, contact, phone, address, and postcode to clear the warning
+                banner. If you signed up with Google, replace the temporary firm name with your
+                real practice name.
+              </div>
+            )}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
               {(
                 [

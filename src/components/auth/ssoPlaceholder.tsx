@@ -1,30 +1,42 @@
+'use client'
+
+import { authService } from '@/services/auth.service'
 import B from '@/styles/theme'
 
 export default function SSOPlaceholder({
   dividerText = 'or continue with',
+  returnPath = '/dashboard',
+  mode = 'login',
 }: {
   dividerText?: string
+  /** Safe relative path after social success (Nest stores it on the OAuth transaction). */
+  returnPath?: string
+  mode?: 'login' | 'register'
 }) {
   const btnStyle: React.CSSProperties = {
     flex: 1,
-    padding: '9px 14px',
+    padding: '10px 14px',
     borderRadius: 8,
     border: `1px solid ${B.border}`,
     background: B.white,
-    fontSize: 12,
-    fontWeight: 500,
-    color: B.muted,
-    cursor: 'not-allowed',
+    fontSize: 13,
+    fontWeight: 600,
+    color: B.text,
+    cursor: 'pointer',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    opacity: 0.7,
+    textDecoration: 'none',
   }
+
+  const hint =
+    mode === 'register'
+      ? 'Create your firm with Google or Microsoft in one click. You can finish firm details after signup.'
+      : 'New firms, existing users, and invited staff can use Google or Microsoft.'
 
   return (
     <>
-      {/* Divider */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '20px 0' }}>
         <div style={{ flex: 1, height: 1, background: B.border }} />
         <span style={{ fontSize: 11, color: B.light, fontWeight: 500, whiteSpace: 'nowrap' }}>
@@ -33,18 +45,16 @@ export default function SSOPlaceholder({
         <div style={{ flex: 1, height: 1, background: B.border }} />
       </div>
 
-      {/* SSO placeholder buttons */}
-      {/* TODO: wire up real OAuth providers (Google Workspace, Microsoft 365) in next phase */}
       <div style={{ display: 'flex', gap: 10 }}>
-        <button type="button" disabled style={btnStyle}>
-          <span style={{ fontSize: 14 }}>G</span> Google Workspace
-        </button>
-        <button type="button" disabled style={btnStyle}>
-          <span style={{ fontSize: 14 }}>⊞</span> Microsoft 365
-        </button>
+        <a href={authService.googleLoginUrl(returnPath)} style={btnStyle}>
+          <span style={{ fontSize: 15, fontWeight: 700 }}>G</span> Continue with Google
+        </a>
+        <a href={authService.microsoftLoginUrl(returnPath)} style={btnStyle}>
+          <span style={{ fontSize: 14 }}>⊞</span> Microsoft
+        </a>
       </div>
-      <div style={{ textAlign: 'center', marginTop: 8, fontSize: 11, color: B.light }}>
-        SSO coming soon
+      <div style={{ textAlign: 'center', marginTop: 10, fontSize: 11, color: B.light, lineHeight: 1.45 }}>
+        {hint}
       </div>
     </>
   )

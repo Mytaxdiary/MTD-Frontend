@@ -1,19 +1,50 @@
 'use client'
 import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
+import { Suspense, useMemo, useState } from 'react'
 import { validateLoginForm } from '@/validations/auth'
 import B from '@/styles/theme'
 import AuthPageLayout from '@/components/auth/authPageLayout'
 import SSOPlaceholder from '@/components/auth/ssoPlaceholder'
+import TurnstileWidget, { isTurnstileConfigured } from '@/components/auth/TurnstileWidget'
 import FormField from '@/components/ui/formField'
 import { authInputStyle } from '@/lib/helpers/inputStyles'
 import { useAuth } from '@/hooks/useAuth'
-import { useState } from 'react'
 
-export default function LoginPage() {
+const SOCIAL_ERROR_COPY: Record<string, string> = {
+  not_linked:
+    'This social account could not be matched. Try again, or create an account with email/password.',
+  not_configured: 'That social sign-in option is not set up on the server yet.',
+  denied: 'Social sign-in was cancelled.',
+  inactive: 'This account is inactive. Please contact support.',
+  deactivated_firm: 'This firm account has been deactivated. Please contact support.',
+  admin_not_allowed: 'Platform admins must use the admin sign-in page.',
+  already_linked_other: 'That social account is already linked to another user.',
+  already_linked: 'A different social account for this provider is already linked to this user.',
+  email_unverified: 'Please use a verified email address with Google or Microsoft.',
+  trial_domain_used:
+    'A free trial was already used for this email domain. Please subscribe or contact support.',
+  conflict: 'Could not create or sign in with that social account. Try email/password instead.',
+  invalid_state: 'Social sign-in expired. Please try again.',
+  failed: 'Social sign-in failed. Please try again.',
+}
+
+function LoginPageContent() {
   const { login, loading, error: apiError } = useAuth()
+  const searchParams = useSearchParams()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({})
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
+  const [captchaError, setCaptchaError] = useState('')
+  const [captchaReset, setCaptchaReset] = useState(0)
+  const captchaRequired = isTurnstileConfigured()
+
+  const socialError = useMemo(() => {
+    const code = searchParams.get('social_error')
+    if (!code) return null
+    return SOCIAL_ERROR_COPY[code] ?? SOCIAL_ERROR_COPY.failed
+  }, [searchParams])
 
   const handleSubmit = async (ev: React.FormEvent) => {
     ev.preventDefault()
@@ -22,8 +53,21 @@ export default function LoginPage() {
       setErrors(e)
       return
     }
-    await login({ email, password })
+    if (captchaRequired && !captchaToken) {
+      setCaptchaError('Please complete the CAPTCHA')
+      return
+    }
+    setCaptchaError('')
+    await login({
+      email,
+      password,
+      ...(captchaToken ? { captchaToken } : {}),
+    })
+    setCaptchaReset((n) => n + 1)
+    setCaptchaToken(null)
   }
+
+  const bannerError = socialError || apiError
 
   return (
     <AuthPageLayout
@@ -41,7 +85,7 @@ export default function LoginPage() {
       }
     >
       <form onSubmit={handleSubmit} noValidate>
-        {apiError && (
+        {bannerError && (
           <div
             style={{
               padding: '10px 14px',
@@ -53,7 +97,7 @@ export default function LoginPage() {
               color: B.redText,
             }}
           >
-            {apiError}
+            {bannerError}
           </div>
         )}
 
@@ -83,7 +127,7 @@ export default function LoginPage() {
           />
         </FormField>
 
-        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 24 }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>
           <Link
             href="/forgot-password"
             style={{ fontSize: 12, color: B.link, fontWeight: 500, textDecoration: 'none' }}
@@ -91,6 +135,17 @@ export default function LoginPage() {
             Forgot password?
           </Link>
         </div>
+
+        <TurnstileWidget
+          resetSignal={captchaReset}
+          onToken={(token) => {
+            setCaptchaToken(token)
+            if (token) setCaptchaError('')
+          }}
+        />
+        {captchaError && (
+          <div style={{ fontSize: 12, color: B.redText, marginBottom: 12 }}>{captchaError}</div>
+        )}
 
         <button
           type="submit"
@@ -115,5 +170,13 @@ export default function LoginPage() {
 
       <SSOPlaceholder dividerText="or continue with" />
     </AuthPageLayout>
+  )
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense>
+      <LoginPageContent />
+    </Suspense>
   )
 }

@@ -1,6 +1,7 @@
 'use client'
 
 import AppSidebar from './appSidebar'
+import FirmDetailsBanner from './FirmDetailsBanner'
 import TokenRefreshProvider from '@/components/auth/TokenRefreshProvider'
 import CurrentUserProvider from '@/components/auth/CurrentUserProvider'
 
@@ -27,6 +28,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             tabIndex={-1}
             style={{ flex: 1, minWidth: 0, overflowY: 'auto', outline: 'none' }}
           >
+            <FirmDetailsBanner />
             {children}
           </main>
         </div>

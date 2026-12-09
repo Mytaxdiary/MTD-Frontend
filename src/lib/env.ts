@@ -15,4 +15,6 @@ export const env = {
   gaMeasurementId: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? '',
   /** Cal.com demo booking URL. Empty = Contact form only. */
   demoBookingUrl: process.env.NEXT_PUBLIC_DEMO_BOOKING_URL ?? '',
+  /** Cloudflare Turnstile site key (public). Empty = CAPTCHA widget hidden. */
+  turnstileSiteKey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? '',
 } as const

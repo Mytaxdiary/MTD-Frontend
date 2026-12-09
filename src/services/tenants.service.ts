@@ -8,6 +8,7 @@ export interface FirmDetails {
   phone?: string
   address?: string
   postcode?: string
+  needsFirmDetails?: boolean
 }
 
 export interface UpdateFirmDetailsPayload {

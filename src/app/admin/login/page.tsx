@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { validateLoginForm } from '@/validations/auth'
 import B from '@/styles/theme'
 import AuthPageLayout from '@/components/auth/authPageLayout'
+import TurnstileWidget, { isTurnstileConfigured } from '@/components/auth/TurnstileWidget'
 import FormField from '@/components/ui/formField'
 import { authInputStyle } from '@/lib/helpers/inputStyles'
 import { useAuth } from '@/hooks/useAuth'
@@ -14,6 +15,10 @@ export default function AdminLoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({})
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
+  const [captchaError, setCaptchaError] = useState('')
+  const [captchaReset, setCaptchaReset] = useState(0)
+  const captchaRequired = isTurnstileConfigured()
 
   const handleSubmit = async (ev: React.FormEvent) => {
     ev.preventDefault()
@@ -22,7 +27,18 @@ export default function AdminLoginPage() {
       setErrors(e)
       return
     }
-    await adminLogin({ email, password })
+    if (captchaRequired && !captchaToken) {
+      setCaptchaError('Please complete the CAPTCHA')
+      return
+    }
+    setCaptchaError('')
+    await adminLogin({
+      email,
+      password,
+      ...(captchaToken ? { captchaToken } : {}),
+    })
+    setCaptchaReset((n) => n + 1)
+    setCaptchaToken(null)
   }
 
   return (
@@ -85,7 +101,7 @@ export default function AdminLoginPage() {
           />
         </FormField>
 
-        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 24 }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>
           <Link
             href="/forgot-password"
             style={{ fontSize: 12, color: B.link, fontWeight: 500, textDecoration: 'none' }}
@@ -93,6 +109,17 @@ export default function AdminLoginPage() {
             Forgot password?
           </Link>
         </div>
+
+        <TurnstileWidget
+          resetSignal={captchaReset}
+          onToken={(token) => {
+            setCaptchaToken(token)
+            if (token) setCaptchaError('')
+          }}
+        />
+        {captchaError && (
+          <div style={{ fontSize: 12, color: B.redText, marginBottom: 12 }}>{captchaError}</div>
+        )}
 
         <button
           type="submit"

@@ -5,6 +5,7 @@ import axiosClient from '@/lib/api/axiosClient'
 export interface LoginPayload {
   email: string
   password: string
+  captchaToken?: string
 }
 
 export interface RegisterPayload {
@@ -13,10 +14,12 @@ export interface RegisterPayload {
   practiceName: string
   email: string
   password: string
+  captchaToken?: string
 }
 
 export interface ForgotPasswordPayload {
   email: string
+  captchaToken?: string
 }
 
 export interface ResetPasswordPayload {
@@ -51,6 +54,8 @@ export interface AuthUser {
   billingStatus?: string | null
   /** ISO timestamp when free trial ends */
   trialEndsAt?: string | null
+  /** Owner: show complete-firm-details banner until profile fields are filled */
+  needsFirmDetails?: boolean
 }
 
 export interface AuthTokens {
@@ -192,4 +197,85 @@ export const authService = {
     )
     return data.data
   },
+
+  /** After Google login, Nest stores MFA challenge in httpOnly cookie; this pulls it once. */
+  mfaPending: async (): Promise<{ requiresMfa: boolean; mfaToken?: string }> => {
+    const { data } = await axiosClient.get<{
+      success: true
+      data: { requiresMfa: boolean; mfaToken?: string }
+    }>('/auth/mfa/pending')
+    return data.data
+  },
+
+  /** Full browser navigation to Nest Google OAuth start (same-site cookies on API host). */
+  googleLoginUrl: (returnPath = '/dashboard'): string => {
+    const base = (process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:3500/api/v1').replace(
+      /\/$/,
+      '',
+    )
+    const q = new URLSearchParams({ returnPath })
+    return `${base}/auth/google/start?${q.toString()}`
+  },
+
+  googleLinkUrl: (returnPath = '/settings?section=security'): string => {
+    const base = (process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:3500/api/v1').replace(
+      /\/$/,
+      '',
+    )
+    const q = new URLSearchParams({ returnPath })
+    return `${base}/auth/google/link?${q.toString()}`
+  },
+
+  microsoftLoginUrl: (returnPath = '/dashboard'): string => {
+    const base = (process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:3500/api/v1').replace(
+      /\/$/,
+      '',
+    )
+    const q = new URLSearchParams({ returnPath })
+    return `${base}/auth/microsoft/start?${q.toString()}`
+  },
+
+  microsoftLinkUrl: (returnPath = '/settings?section=security'): string => {
+    const base = (process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:3500/api/v1').replace(
+      /\/$/,
+      '',
+    )
+    const q = new URLSearchParams({ returnPath })
+    return `${base}/auth/microsoft/link?${q.toString()}`
+  },
+
+  getSocialAccounts: async (): Promise<SocialAccountsResponse> => {
+    const { data } = await axiosClient.get<{ success: true; data: SocialAccountsResponse }>(
+      '/auth/social-accounts',
+    )
+    return data.data
+  },
+
+  unlinkGoogle: async (): Promise<{ message: string }> => {
+    const { data } = await axiosClient.delete<{ success: true; data: { message: string } }>(
+      '/auth/social-accounts/google',
+    )
+    return data.data
+  },
+
+  unlinkMicrosoft: async (): Promise<{ message: string }> => {
+    const { data } = await axiosClient.delete<{ success: true; data: { message: string } }>(
+      '/auth/social-accounts/microsoft',
+    )
+    return data.data
+  },
+}
+
+export interface SocialAccountsResponse {
+  googleConfigured: boolean
+  microsoftConfigured: boolean
+  providers: Array<{
+    provider: 'google' | 'microsoft'
+    email: string | null
+    linkedAt: string
+    lastLoginAt: string | null
+  }>
+  hasPassword: boolean
+  canUnlinkGoogle: boolean
+  canUnlinkMicrosoft: boolean
 }

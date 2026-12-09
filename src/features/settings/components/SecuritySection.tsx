@@ -1,8 +1,9 @@
 'use client'
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import QRCode from 'qrcode'
 import { authService } from '@/services/auth.service'
 import { useCurrentUser } from '@/components/auth/CurrentUserProvider'
+import ConnectedAccountsCard from './ConnectedAccountsCard'
 import B from '@/styles/theme'
 
 type Phase = 'idle' | 'setup-loading' | 'setup-ready' | 'enabling' | 'disable-confirm' | 'disabling'
@@ -154,6 +155,10 @@ export default function SecuritySection() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <Suspense fallback={null}>
+        <ConnectedAccountsCard />
+      </Suspense>
+
       {/* Your profile — agent display name */}
       <div
         style={{

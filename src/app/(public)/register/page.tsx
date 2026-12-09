@@ -1,10 +1,12 @@
 'use client'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useSearchParams } from 'next/navigation'
+import { Suspense, useMemo, useState } from 'react'
 import { validateRegisterForm } from '@/validations/auth'
 import B from '@/styles/theme'
 import AuthPageLayout from '@/components/auth/authPageLayout'
 import SSOPlaceholder from '@/components/auth/ssoPlaceholder'
+import TurnstileWidget, { isTurnstileConfigured } from '@/components/auth/TurnstileWidget'
 import FormField from '@/components/ui/formField'
 import { authInputStyle } from '@/lib/helpers/inputStyles'
 import { useAuth } from '@/hooks/useAuth'
@@ -21,8 +23,20 @@ interface FormFields {
 
 type FormErrors = Partial<Record<keyof FormFields, string>>
 
-export default function RegisterPage() {
+const SOCIAL_ERROR_COPY: Record<string, string> = {
+  email_unverified: 'Please use a verified Google or Microsoft email address.',
+  trial_domain_used:
+    'A free trial was already used for this email domain. Please subscribe or contact support.',
+  conflict: 'Could not create an account with this social email. Try email signup instead.',
+  admin_not_allowed: 'Platform admins must use the admin sign-in page.',
+  denied: 'Social sign-up was cancelled.',
+  not_configured: 'That social sign-in option is not set up on the server yet.',
+  failed: 'Social sign-up failed. Please try again.',
+}
+
+function RegisterPageContent() {
   const { register, loading, error: apiError } = useAuth()
+  const searchParams = useSearchParams()
   const [form, setForm] = useState<FormFields>({
     firstName: '',
     lastName: '',
@@ -31,6 +45,16 @@ export default function RegisterPage() {
     password: '',
   })
   const [errors, setErrors] = useState<FormErrors>({})
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
+  const [captchaError, setCaptchaError] = useState('')
+  const [captchaReset, setCaptchaReset] = useState(0)
+  const captchaRequired = isTurnstileConfigured()
+
+  const socialError = useMemo(() => {
+    const code = searchParams.get('social_error')
+    if (!code) return null
+    return SOCIAL_ERROR_COPY[code] ?? SOCIAL_ERROR_COPY.failed
+  }, [searchParams])
 
   const set = (key: keyof FormFields) => (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm((p) => ({ ...p, [key]: e.target.value }))
@@ -44,11 +68,22 @@ export default function RegisterPage() {
       setErrors(e)
       return
     }
-    await register(form)
+    if (captchaRequired && !captchaToken) {
+      setCaptchaError('Please complete the CAPTCHA')
+      return
+    }
+    setCaptchaError('')
+    await register({
+      ...form,
+      ...(captchaToken ? { captchaToken } : {}),
+    })
+    setCaptchaReset((n) => n + 1)
+    setCaptchaToken(null)
   }
 
   const domainBlocked = parseBillingErrorCode(apiError) === 'TRIAL_DOMAIN_USED'
   const domainCopy = getPaywallCopy('TRIAL_DOMAIN_USED')
+  const bannerError = socialError || (domainBlocked ? null : apiError)
 
   return (
     <AuthPageLayout
@@ -66,6 +101,21 @@ export default function RegisterPage() {
         </>
       }
     >
+      {bannerError && !domainBlocked && (
+        <div
+          style={{
+            padding: '10px 14px',
+            borderRadius: 7,
+            background: '#FFF5F5',
+            border: '1px solid #FECACA',
+            marginBottom: 16,
+            fontSize: 13,
+            color: B.redText,
+          }}
+        >
+          {bannerError}
+        </div>
+      )}
       {domainBlocked ? (
         <div>
           <p style={{ margin: '0 0 14px', fontSize: 14, color: B.muted, lineHeight: 1.6 }}>
@@ -220,41 +270,16 @@ export default function RegisterPage() {
           />
         </FormField>
 
-        {/* Captcha placeholder */}
-        <div style={{ marginBottom: 24 }}>
-          <div
-            style={{
-              padding: '16px',
-              borderRadius: 8,
-              border: `1px dashed ${B.xlight}`,
-              background: B.surface,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <div
-                style={{
-                  width: 20,
-                  height: 20,
-                  borderRadius: 4,
-                  border: `1.5px solid ${B.xlight}`,
-                  background: B.white,
-                }}
-              />
-              <span style={{ fontSize: 13, color: B.light }}>I&#39;m not a robot</span>
-            </div>
-            <div style={{ textAlign: 'right' }}>
-              <div
-                style={{ fontSize: 9, color: B.xlight, fontWeight: 600, letterSpacing: '0.04em' }}
-              >
-                CAPTCHA
-              </div>
-              <div style={{ fontSize: 9, color: B.xlight }}>placeholder</div>
-            </div>
-          </div>
-        </div>
+        <TurnstileWidget
+          resetSignal={captchaReset}
+          onToken={(token) => {
+            setCaptchaToken(token)
+            if (token) setCaptchaError('')
+          }}
+        />
+        {captchaError && (
+          <div style={{ fontSize: 12, color: B.redText, marginBottom: 12 }}>{captchaError}</div>
+        )}
 
         <button
           type="submit"
@@ -289,7 +314,17 @@ export default function RegisterPage() {
       </form>
       )}
 
-      {!domainBlocked && <SSOPlaceholder dividerText="or sign up with" />}
+      {!domainBlocked && (
+        <SSOPlaceholder dividerText="or sign up with" mode="register" returnPath="/dashboard" />
+      )}
     </AuthPageLayout>
+  )
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense>
+      <RegisterPageContent />
+    </Suspense>
   )
 }

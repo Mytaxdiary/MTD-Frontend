@@ -17,6 +17,7 @@ let mockAuthReturn = { login: mockLogin, loading: false, error: null as string |
 
 jest.mock('next/navigation', () => ({
   useRouter: () => ({ push: mockPush }),
+  useSearchParams: () => new URLSearchParams(),
 }))
 
 jest.mock('next/link', () => {
@@ -41,6 +42,16 @@ jest.mock('@/components/auth/ssoPlaceholder', () => {
   const SSOPlaceholder = () => <div data-testid="sso-placeholder" />
   SSOPlaceholder.displayName = 'SSOPlaceholder'
   return SSOPlaceholder
+})
+
+jest.mock('@/components/auth/TurnstileWidget', () => {
+  const TurnstileWidget = () => null
+  TurnstileWidget.displayName = 'TurnstileWidget'
+  return {
+    __esModule: true,
+    default: TurnstileWidget,
+    isTurnstileConfigured: () => false,
+  }
 })
 
 jest.mock('@/components/ui/formField', () => {
