@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import SiteAnalytics from '@/features/marketing/components/SiteAnalytics'
+import MarketingCtaTracker from '@/features/marketing/components/MarketingCtaTracker'
 
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') ||
@@ -71,6 +72,7 @@ export default function MarketingSiteLayout({ children }: { children: ReactNode 
         rel="stylesheet"
       />
       <SiteAnalytics />
+      <MarketingCtaTracker />
       {children}
     </>
   )

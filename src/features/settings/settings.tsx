@@ -14,6 +14,7 @@ import CustomerManagementSection from './components/CustomerManagementSection'
 import SecuritySection from './components/SecuritySection'
 import DataPrivacySection from './components/DataPrivacySection'
 import { usePermissions } from '@/hooks/usePermissions'
+import { isHmrcSandboxUiEnabled } from '@/lib/hmrc/sandboxUi'
 
 export default function Settings(_props: { navigate?: (route: string) => void }) {
   const searchParams = useSearchParams()
@@ -22,16 +23,18 @@ export default function Settings(_props: { navigate?: (route: string) => void })
   const perms = usePermissions()
   const [section, setSection] = useState<SectionKey>('security')
   const [navReady, setNavReady] = useState(false)
+  const sandboxUi = isHmrcSandboxUiEnabled()
 
   const visibleNav = useMemo(() => {
     return SETTINGS_NAV.filter((s) => {
+      if (s.k === 'sandbox-invitations') return sandboxUi && perms.canAddClients
       if (s.k === 'team' || s.k === 'billing' || s.k === 'data-privacy') return perms.isOwner
       if (s.k === 'security') return true
       if (s.k === 'email') return perms.canViewSettings || perms.canChase
-      if (s.k === 'customers' || s.k === 'sandbox-invitations') return perms.canAddClients
+      if (s.k === 'customers') return perms.canAddClients
       return perms.canViewSettings
     })
-  }, [perms.isOwner, perms.canViewSettings, perms.canChase, perms.canAddClients])
+  }, [perms.isOwner, perms.canViewSettings, perms.canChase, perms.canAddClients, sandboxUi])
 
   const allowedKeys = useMemo(() => visibleNav.map((s) => s.k), [visibleNav])
 
@@ -90,7 +93,7 @@ export default function Settings(_props: { navigate?: (route: string) => void })
               {section === 'hmrc' && perms.canViewSettings && <HmrcSection />}
               {section === 'email' && (perms.canViewSettings || perms.canChase) && <EmailSection />}
               {section === 'customers' && perms.canAddClients && <CustomerManagementSection />}
-              {section === 'sandbox-invitations' && perms.canAddClients && (
+              {section === 'sandbox-invitations' && sandboxUi && perms.canAddClients && (
                 <SandboxInvitationsSection />
               )}
               {section === 'team' && perms.isOwner && <TeamSection />}

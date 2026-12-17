@@ -47,7 +47,7 @@ export default function PrivacyBody({ termsHref, cookiesHref }: Props) {
             'Account data: name, business/firm name, job role, email address, and login credentials.',
             'Billing data: billing name, address, and payment details, which are processed by our payment provider, Stripe; we do not store full card numbers ourselves.',
             'Connected mailbox data: if you connect a Gmail or Microsoft Outlook mailbox, we store the connected account email address and OAuth tokens needed to send email on your behalf. We do not receive or store your mailbox password.',
-            'Usage data: how you interact with the Service, pages visited, and platform activity logs, collected in part via Google Analytics.',
+            'Usage data: how you interact with the Service, pages visited, and platform activity logs, collected in part via analytics tools such as PostHog and, where configured, Google Analytics.',
             'Communications: correspondence you send us, including support requests.',
             'Technical data: IP address, browser type, and device information, collected automatically via cookies and similar technologies.',
             'HMRC fraud prevention data: where the Service connects to HMRC on your behalf, we are legally required under the Delivery of Tax Information through Software (Ancillary Metadata) Regulations 2019 to collect and transmit certain audit data to HMRC with each request, such as your IP address, device identifiers, timezone, screen and browser details, and operating system username. This data is sent to HMRC as fraud prevention headers and is used by HMRC to protect taxpayer data.',
@@ -62,7 +62,7 @@ export default function PrivacyBody({ termsHref, cookiesHref }: Props) {
             'To process payments and manage your Subscription, which is necessary for performance of our contract with you.',
             'To send client chase and related emails from your connected mailbox when you choose to use that feature, which is necessary for performance of our contract with you.',
             'To respond to support queries and communicate service updates, which is necessary for performance of our contract with you, or our legitimate interest in maintaining the relationship.',
-            'To analyse and improve the Service via Google Analytics, based on your consent (managed via our cookie banner) or our legitimate interest in understanding platform usage, as applicable.',
+            'To analyse and improve the Service via PostHog and, where configured, Google Analytics, based on your consent (managed via our cookie banner) or our legitimate interest in understanding platform usage, as applicable.',
             'To comply with legal and accounting obligations, such as retaining billing records, which is necessary for compliance with a legal obligation.',
             'To send you marketing communications about the Service, where you have opted in, based on your consent, which you may withdraw at any time.',
           ]}
@@ -72,13 +72,15 @@ export default function PrivacyBody({ termsHref, cookiesHref }: Props) {
       <LegalSection num="5" title="Cookies and Analytics">
         <LegalP>
           We use essential cookies necessary for the Service to function (such as keeping you logged
-          in) and analytics cookies via Google Analytics to understand how the site is used.
-          Non-essential cookies are only set with your consent, which you can manage or withdraw via
-          our cookie banner or your browser settings. See our{' '}
+          in) and analytics tools to understand how the site and product are used. We use PostHog
+          (EU Cloud) for product and website analytics. Where configured, we may also use Google
+          Analytics. Non-essential cookies are only set with your consent, which you can manage or
+          withdraw via our cookie banner or your browser settings. See our{' '}
           <Link href={cookiesHref}>Cookies Policy</Link> for more detail.
         </LegalP>
         <LegalP>
-          Google Analytics may process data outside the UK; where it does, Google provides
+          PostHog processes analytics data in the European Union for our EU Cloud project. Google
+          Analytics (where used) may process data outside the UK; where it does, Google provides
           appropriate safeguards such as the UK International Data Transfer Addendum or equivalent
           standard contractual clauses.
         </LegalP>
@@ -88,7 +90,8 @@ export default function PrivacyBody({ termsHref, cookiesHref }: Props) {
         <LegalBullets
           items={[
             'Stripe, Inc., to process subscription payments.',
-            'Google (Google Analytics), to analyse Service usage.',
+            'PostHog, Inc., to analyse website and product usage (EU Cloud hosting for our project).',
+            'Google (Google Analytics), where configured, to analyse Service usage.',
             'Google (Gmail API), when you connect a Gmail account, so we can send email on your behalf using the send-only permission you grant.',
             'Microsoft (Microsoft Graph / Outlook), when you connect an Outlook or Microsoft 365 mailbox, so we can send email on your behalf.',
             'Hetzner Online GmbH, our hosting and infrastructure provider, to host and operate the Service from data centres located in the European Economic Area (Germany and Finland).',

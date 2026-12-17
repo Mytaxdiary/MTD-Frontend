@@ -17,4 +17,8 @@ export const env = {
   demoBookingUrl: process.env.NEXT_PUBLIC_DEMO_BOOKING_URL ?? '',
   /** Cloudflare Turnstile site key (public). Empty = CAPTCHA widget hidden. */
   turnstileSiteKey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? '',
+  /** PostHog project token (public). Empty = analytics disabled. */
+  posthogKey: process.env.NEXT_PUBLIC_POSTHOG_KEY ?? '',
+  /** PostHog ingestion host (EU default). */
+  posthogHost: process.env.NEXT_PUBLIC_POSTHOG_HOST ?? 'https://eu.i.posthog.com',
 } as const

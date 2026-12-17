@@ -8,6 +8,7 @@ import { Card, CardHeader as CardHead } from '@/components/ui/card'
 import { billingService, type BillingQuote } from '@/services/billing.service'
 import { getTrialRemaining } from '@/lib/billing/trialRemaining'
 import { BILLING_PRICING_HREF } from '@/lib/billing/billingCopy'
+import { captureEvent } from '@/lib/analytics/posthog'
 
 const outlineBtn: React.CSSProperties = {
   padding: '8px 16px',
@@ -92,6 +93,7 @@ export default function BillingSection() {
     const checkout = searchParams.get('checkout')
     if (checkout === 'success') {
       setBanner('Payment received. Your subscription will show as active once Stripe confirms (usually a few seconds).')
+      captureEvent('subscription_active', { source: 'stripe_checkout_return' })
     } else if (checkout === 'cancelled') {
       setBanner('Checkout was cancelled. You can subscribe any time.')
     }

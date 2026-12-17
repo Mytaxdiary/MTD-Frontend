@@ -5,6 +5,7 @@ import { Card, CardHeader as CardHead } from '@/components/ui/card'
 import { hmrcService, type HmrcStatus } from '@/services/hmrc.service'
 import SandboxTestUsersCard from './SandboxTestUsersCard'
 import Tooltip from '@/components/ui/Tooltip'
+import { isHmrcSandboxUiEnabled } from '@/lib/hmrc/sandboxUi'
 
 function fraudHeadersLabel(tested: boolean, valid: boolean | null, hasWarnings?: boolean): string {
   if (!tested) return 'Not tested yet'
@@ -14,14 +15,14 @@ function fraudHeadersLabel(tested: boolean, valid: boolean | null, hasWarnings?:
   return 'Tested'
 }
 
-const API_SUBSCRIPTIONS = [
+const API_SUBSCRIPTIONS_ALL: Array<{ api: string; s: string; sandboxOnly?: boolean }> = [
   { api: 'SA Individual Details v2.0', s: 'live' },
   { api: 'Business Details v2.0', s: 'live' },
   { api: 'Agent Authorisation v1.0', s: 'live' },
   { api: 'Obligations v3.0', s: 'live' },
   { api: 'Self-Employment Business v4.0', s: 'live' },
   { api: 'Property Business v6.0', s: 'live' },
-  { api: 'SA Test Support v1.0 (sandbox)', s: 'live' },
+  { api: 'SA Test Support v1.0 (sandbox)', s: 'live', sandboxOnly: true },
   { api: 'BISS v3.0', s: 'live' },
   { api: 'SA Accounts v4.0', s: 'live' },
   { api: 'Individual Calculations v8.0', s: 'pending' },
@@ -97,6 +98,8 @@ function buildRows(
 }
 
 export default function HmrcSection() {
+  const sandboxUi = isHmrcSandboxUiEnabled()
+  const apiSubscriptions = API_SUBSCRIPTIONS_ALL.filter((a) => sandboxUi || !a.sandboxOnly)
   const [hmrcStatus, setHmrcStatus] = useState<HmrcStatus | null>(null)
   const [loading, setLoading] = useState(true)
   const [connecting, setConnecting] = useState(false)
@@ -368,13 +371,15 @@ export default function HmrcSection() {
       )}
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-        <SandboxTestUsersCard
-          hmrcConnected={connected}
-          onSaveArn={async (arn) => {
-            const result = await hmrcService.updateArn(arn)
-            setHmrcStatus((prev) => (prev ? { ...prev, arn: result.arn } : prev))
-          }}
-        />
+        {sandboxUi && (
+          <SandboxTestUsersCard
+            hmrcConnected={connected}
+            onSaveArn={async (arn) => {
+              const result = await hmrcService.updateArn(arn)
+              setHmrcStatus((prev) => (prev ? { ...prev, arn: result.arn } : prev))
+            }}
+          />
+        )}
 
         <Card>
           <CardHead
@@ -754,7 +759,7 @@ export default function HmrcSection() {
         <Card>
           <CardHead titleSize={16} padding="16px 20px" title="API subscriptions" />
           <div style={{ padding: '8px 20px 14px' }}>
-            {API_SUBSCRIPTIONS.map((a, i) => (
+            {apiSubscriptions.map((a, i) => (
               <div
                 key={a.api}
                 style={{
@@ -763,7 +768,7 @@ export default function HmrcSection() {
                   alignItems: 'center',
                   padding: '7px 0',
                   borderBottom:
-                    i < API_SUBSCRIPTIONS.length - 1 ? `1px solid ${B.borderLight}` : 'none',
+                    i < apiSubscriptions.length - 1 ? `1px solid ${B.borderLight}` : 'none',
                 }}
               >
                 <span style={{ fontSize: 13, fontFamily: 'monospace' }}>{a.api}</span>

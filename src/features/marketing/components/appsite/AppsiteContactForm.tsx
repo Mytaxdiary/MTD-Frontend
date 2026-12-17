@@ -2,6 +2,7 @@
 
 import { FormEvent, useMemo, useState } from 'react'
 import { env } from '@/lib/env'
+import { captureEvent } from '@/lib/analytics/posthog'
 
 /**
  * Contact page body. Markup mirrors MTD-AppSite/contact.html (`.contact-grid`,
@@ -112,6 +113,10 @@ export default function AppsiteContactForm({ initialPlan = '' }: ContactFormProp
       }
 
       setSent(true)
+      captureEvent('contact_enquiry_submitted', {
+        location: '/site/contact',
+        plan_interest: pkg || undefined,
+      })
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Could not send your enquiry.')
     } finally {

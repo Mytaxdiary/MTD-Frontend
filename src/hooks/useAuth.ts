@@ -16,6 +16,7 @@ import {
   parseBillingErrorCode,
   paywallPath,
 } from '@/lib/billing/billingErrors'
+import { captureEvent, identifyUser, resetAnalytics } from '@/lib/analytics/posthog'
 
 interface AuthState {
   loading: boolean
@@ -48,6 +49,8 @@ export function useAuth() {
 
         setAccessTokenExpiry(response.accessTokenExpiresAt)
         setSessionCookie('firm')
+        identifyUser(response.user, { audience: 'firm' })
+        captureEvent('user_logged_in', { method: 'password', audience: 'firm' })
 
         if (!response.user.isEmailVerified) {
           router.push(`/check-email?email=${encodeURIComponent(payload.email)}`)
@@ -100,6 +103,8 @@ export function useAuth() {
 
         setAccessTokenExpiry(response.accessTokenExpiresAt)
         setSessionCookie('admin')
+        identifyUser(response.user, { audience: 'admin' })
+        captureEvent('user_logged_in', { method: 'password', audience: 'admin' })
         router.push('/admin')
       } catch (err) {
         console.error('Admin login error:', err)
@@ -119,6 +124,9 @@ export function useAuth() {
         const response = await authService.register(payload)
         setAccessTokenExpiry(response.accessTokenExpiresAt)
         setSessionCookie('firm')
+        identifyUser(response.user, { audience: 'firm' })
+        captureEvent('user_signed_up', { method: 'password', audience: 'firm' })
+        captureEvent('trial_started', { method: 'password', audience: 'firm' })
 
         if (!response.user.isEmailVerified) {
           router.push(`/check-email?email=${encodeURIComponent(payload.email)}`)
@@ -171,6 +179,7 @@ export function useAuth() {
       } finally {
         clearAccessTokenExpiry()
         clearSessionCookie()
+        resetAnalytics()
         router.push(options?.redirectTo ?? '/login')
       }
     },

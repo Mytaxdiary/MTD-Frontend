@@ -12,6 +12,7 @@ import {
   type UkPropertyMoneyBlock,
 } from '@/services/clients.service'
 import { usePermissions } from '@/hooks/usePermissions'
+import { isHmrcSandboxUiEnabled } from '@/lib/hmrc/sandboxUi'
 
 const outlineBtn: React.CSSProperties = {
   padding: '7px 14px',
@@ -381,6 +382,7 @@ export default function BusinessesCard({
   onBusinesses?: (list: BusinessListItem[]) => void
 }) {
   const { canAddClients } = usePermissions()
+  const sandboxUi = isHmrcSandboxUiEnabled()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [businesses, setBusinesses] = useState<BusinessListItem[]>([])
@@ -550,7 +552,7 @@ export default function BusinessesCard({
             marginBottom: 12,
           }}
         >
-          {canFetch && needsSandboxBusiness && canAddClients && (
+          {sandboxUi && canFetch && needsSandboxBusiness && canAddClients && (
             <button
               type="button"
               style={{

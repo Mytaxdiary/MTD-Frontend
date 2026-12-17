@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import AuthPageLayout from '@/components/auth/authPageLayout'
 import { authService } from '@/services/auth.service'
 import { setSessionCookie } from '@/lib/auth/tokenStorage'
+import { captureEvent, identifyUser } from '@/lib/analytics/posthog'
 import B from '@/styles/theme'
 
 /**
@@ -21,8 +22,24 @@ function SocialCallbackContent() {
     let cancelled = false
 
     async function run() {
+      const isNewOwnerSignup = params.get('social_signup') === '1'
+
       if (social === 'ok') {
         setSessionCookie('firm')
+        try {
+          const session = await authService.getSession()
+          if (cancelled) return
+          identifyUser(session.user, { audience: 'firm' })
+          captureEvent('user_logged_in', { method: 'google', audience: 'firm' })
+          // Backend sets social_signup=1 only when createOwnerFromSocial ran this request.
+          if (isNewOwnerSignup) {
+            captureEvent('user_signed_up', { method: 'google', audience: 'firm' })
+            captureEvent('trial_started', { method: 'google', audience: 'firm' })
+          }
+        } catch {
+          /* session optional for analytics — still enter the app */
+        }
+        if (cancelled) return
         router.replace('/dashboard')
         return
       }
@@ -34,6 +51,12 @@ function SocialCallbackContent() {
           if (pending.requiresMfa && pending.mfaToken) {
             sessionStorage.setItem('mfa_token', pending.mfaToken)
             sessionStorage.setItem('mfa_audience', 'firm')
+            sessionStorage.setItem('mfa_method', 'google')
+            if (isNewOwnerSignup) {
+              sessionStorage.setItem('mfa_social_signup', '1')
+            } else {
+              sessionStorage.removeItem('mfa_social_signup')
+            }
             router.replace('/mfa')
             return
           }

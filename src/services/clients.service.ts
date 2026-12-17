@@ -1,4 +1,5 @@
 import apiClient from '@/lib/api/axiosClient'
+import { captureEvent } from '@/lib/analytics/posthog'
 import type { ManualPipelineStatus, PipelineStatus } from '@/lib/dashboard/pipelineStatus'
 
 export interface ClientBusinessRow {
@@ -487,7 +488,12 @@ export interface UkPropertyFiguresResponse {
 export const clientsService = {
   async create(payload: CreateClientPayload): Promise<CreateClientResult> {
     const res = await apiClient.post<{ data: CreateClientResult }>('/clients', payload)
-    return res.data.data
+    const result = res.data.data
+    captureEvent('client_created', {
+      invitation_sent: result.invitationSent,
+      source: 'manual',
+    })
+    return result
   },
 
   async getPortalFiles(clientId: string): Promise<
@@ -927,6 +933,12 @@ export const clientsService = {
     const res = await apiClient.post<{ data: BulkImportResult }>('/clients/import', form, {
       headers: { 'Content-Type': 'multipart/form-data' },
     })
-    return res.data.data
+    const result = res.data.data
+    captureEvent('clients_imported', {
+      count: result.created,
+      invitations_sent: result.invitationsSent,
+      source: 'csv',
+    })
+    return result
   },
 }

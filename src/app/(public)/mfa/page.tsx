@@ -5,6 +5,7 @@ import AuthPageLayout from '@/components/auth/authPageLayout'
 import { authService } from '@/services/auth.service'
 import { setAccessTokenExpiry } from '@/lib/auth/accessTokenExpiry'
 import { setSessionCookie } from '@/lib/auth/tokenStorage'
+import { captureEvent, identifyUser } from '@/lib/analytics/posthog'
 import B from '@/styles/theme'
 
 export default function MfaPage() {
@@ -42,14 +43,26 @@ export default function MfaPage() {
     try {
       const response = await authService.mfaVerify(mfaToken, clean)
       const audience = sessionStorage.getItem('mfa_audience')
+      const mfaMethod = sessionStorage.getItem('mfa_method') === 'google' ? 'google' : 'password_mfa'
+      const isGoogleSignup = sessionStorage.getItem('mfa_social_signup') === '1'
       sessionStorage.removeItem('mfa_token')
       sessionStorage.removeItem('mfa_audience')
+      sessionStorage.removeItem('mfa_method')
+      sessionStorage.removeItem('mfa_social_signup')
       setAccessTokenExpiry(response.accessTokenExpiresAt)
       if (audience === 'admin' || response.user.role === 'admin') {
         setSessionCookie('admin')
+        identifyUser(response.user, { audience: 'admin' })
+        captureEvent('user_logged_in', { method: mfaMethod, audience: 'admin' })
         router.push('/admin')
       } else {
         setSessionCookie('firm')
+        identifyUser(response.user, { audience: 'firm' })
+        captureEvent('user_logged_in', { method: mfaMethod, audience: 'firm' })
+        if (isGoogleSignup && mfaMethod === 'google') {
+          captureEvent('user_signed_up', { method: 'google', audience: 'firm' })
+          captureEvent('trial_started', { method: 'google', audience: 'firm' })
+        }
         router.push('/dashboard')
       }
     } catch (err) {
@@ -75,6 +88,8 @@ export default function MfaPage() {
             const audience = sessionStorage.getItem('mfa_audience')
             sessionStorage.removeItem('mfa_token')
             sessionStorage.removeItem('mfa_audience')
+            sessionStorage.removeItem('mfa_method')
+            sessionStorage.removeItem('mfa_social_signup')
             router.push(audience === 'admin' ? '/admin/login' : '/login')
           }}
           style={{

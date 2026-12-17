@@ -32,17 +32,17 @@ export default function CookiesBody({ privacyHref }: Props) {
             'Essential cookies: required for the Service to work, including authentication and session cookies that keep you logged in securely. These do not require consent.',
             'Security cookies: help protect accounts and detect abuse.',
             'Preference cookies: remember choices such as cookie consent status.',
-            'Analytics cookies: help us understand how pages are used so we can improve the Service. We use Google Analytics where configured. Non-essential analytics cookies are only set with your consent where a consent banner is shown.',
+            'Analytics cookies: help us understand how pages are used so we can improve the Service. We use PostHog (and Google Analytics where configured). Non-essential analytics cookies are only set with your consent where a consent banner is shown.',
           ]}
         />
       </LegalSection>
 
       <LegalSection num="4" title="Marketing Site and App">
         <LegalP>
-          On the marketing pages, we may use analytics only when a measurement ID is configured and,
-          where required, after you consent. Inside the signed-in product, essential cookies are
-          required for login and security. Portal and agent sessions use httpOnly cookies set by our
-          API.
+          On the marketing pages, we may use analytics (PostHog, and Google Analytics where a
+          measurement ID is configured) and, where required, after you consent. Inside the signed-in
+          product, essential cookies are required for login and security. Portal and agent sessions
+          use httpOnly cookies set by our API.
         </LegalP>
       </LegalSection>
 

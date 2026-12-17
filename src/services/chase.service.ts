@@ -1,4 +1,5 @@
 import apiClient from '@/lib/api/axiosClient'
+import { captureEvent } from '@/lib/analytics/posthog'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -109,7 +110,9 @@ export const chaseService = {
   /** Record a chase sent for one business×period (also fires the actual email/SMS) */
   async sendChase(payload: SendChasePayload): Promise<ChaseLogRecord> {
     const res = await apiClient.post<{ data: ChaseLogRecord }>('/chase-logs', payload)
-    return res.data.data
+    const log = res.data.data
+    captureEvent('chase_sent', { channel: payload.channel || log.channel })
+    return log
   },
 
   /** List all chase logs for a specific client (newest first) */

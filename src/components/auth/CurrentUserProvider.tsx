@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { authService, type AuthUser } from '@/services/auth.service'
+import { identifyUser } from '@/lib/analytics/posthog'
 
 interface CurrentUserContextValue {
   user: AuthUser | null
@@ -34,6 +35,7 @@ export default function CurrentUserProvider({
           ? await authService.getAdminProfile()
           : await authService.getProfile()
       setUser(profile)
+      identifyUser(profile, { audience: profileSource === 'admin' ? 'admin' : 'firm' })
     } catch (err: unknown) {
       setError((err as Error)?.message ?? 'Failed to load profile')
       setUser(null)

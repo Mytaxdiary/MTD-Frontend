@@ -1,4 +1,5 @@
 import apiClient from '@/lib/api/axiosClient'
+import { captureEvent } from '@/lib/analytics/posthog'
 
 export interface HmrcStatus {
   connected: boolean
@@ -97,6 +98,7 @@ export const hmrcService = {
   /** Send the HMRC authorization code to backend to exchange for tokens. */
   async exchangeCode(code: string): Promise<void> {
     await apiClient.post('/hmrc/callback', { code })
+    captureEvent('hmrc_connected', { source: 'oauth' })
   },
 
   /** Fetch current HMRC connection status for this firm. */

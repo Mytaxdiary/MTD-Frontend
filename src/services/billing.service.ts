@@ -1,4 +1,5 @@
 import apiClient from '@/lib/api/axiosClient'
+import { captureEvent } from '@/lib/analytics/posthog'
 
 export interface BillingQuote {
   billableClients: number
@@ -32,6 +33,7 @@ export const billingService = {
 
   async createCheckoutSession(): Promise<{ url: string }> {
     const res = await apiClient.post<{ data: { url: string } }>('/billing/checkout')
+    captureEvent('billing_checkout_started', { source: 'stripe' })
     return res.data.data
   },
 
