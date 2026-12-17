@@ -9,6 +9,7 @@ export interface FirmDetails {
   address?: string
   postcode?: string
   needsFirmDetails?: boolean
+  hasLogo?: boolean
 }
 
 export interface UpdateFirmDetailsPayload {
@@ -28,6 +29,25 @@ const tenantsService = {
 
   async updateFirmDetails(payload: UpdateFirmDetailsPayload): Promise<FirmDetails> {
     const res = await axiosClient.patch<{ data: FirmDetails }>('/tenants/me', payload)
+    return res.data.data
+  },
+
+  async uploadLogo(file: File): Promise<FirmDetails> {
+    const form = new FormData()
+    form.append('file', file)
+    const res = await axiosClient.post<{ data: FirmDetails }>('/tenants/me/logo', form, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })
+    return res.data.data
+  },
+
+  async fetchLogoBlob(): Promise<Blob> {
+    const res = await axiosClient.get<Blob>('/tenants/me/logo', { responseType: 'blob' })
+    return res.data
+  },
+
+  async deleteLogo(): Promise<FirmDetails> {
+    const res = await axiosClient.delete<{ data: FirmDetails }>('/tenants/me/logo')
     return res.data.data
   },
 }

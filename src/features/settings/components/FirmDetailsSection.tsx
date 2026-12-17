@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import B from '@/styles/theme'
 import { Card, CardHeader as CardHead } from '@/components/ui/card'
 import tenantsService, { type FirmDetails } from '@/services/tenants.service'
@@ -10,8 +10,25 @@ export default function FirmDetailsSection() {
   const [firmDetails, setFirmDetails] = useState<FirmDetails | null>(null)
   const [loading, setLoading] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [logoBusy, setLogoBusy] = useState(false)
+  const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
+  const fileInputRef = useRef<HTMLInputElement>(null)
+
+  const loadLogoPreview = useCallback(async (hasLogo: boolean) => {
+    setLogoPreviewUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev)
+      return null
+    })
+    if (!hasLogo) return
+    try {
+      const blob = await tenantsService.fetchLogoBlob()
+      setLogoPreviewUrl(URL.createObjectURL(blob))
+    } catch {
+      /* preview optional */
+    }
+  }, [])
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -19,16 +36,55 @@ export default function FirmDetailsSection() {
     try {
       const data = await tenantsService.getFirmDetails()
       setFirmDetails(data)
+      await loadLogoPreview(Boolean(data.hasLogo))
     } catch {
       setError('Failed to load firm details.')
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [loadLogoPreview])
 
   useEffect(() => {
     load()
+    return () => {
+      setLogoPreviewUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev)
+        return null
+      })
+    }
   }, [load])
+
+  const handleLogoUpload = async (file: File | undefined) => {
+    if (!file) return
+    setLogoBusy(true)
+    setError(null)
+    try {
+      const updated = await tenantsService.uploadLogo(file)
+      setFirmDetails(updated)
+      await loadLogoPreview(Boolean(updated.hasLogo))
+      setSuccess(true)
+      setTimeout(() => setSuccess(false), 3000)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to upload logo.')
+    } finally {
+      setLogoBusy(false)
+      if (fileInputRef.current) fileInputRef.current.value = ''
+    }
+  }
+
+  const handleLogoRemove = async () => {
+    setLogoBusy(true)
+    setError(null)
+    try {
+      const updated = await tenantsService.deleteLogo()
+      setFirmDetails(updated)
+      await loadLogoPreview(false)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to remove logo.')
+    } finally {
+      setLogoBusy(false)
+    }
+  }
 
   const handleSave = async () => {
     if (!firmDetails) return
@@ -104,6 +160,100 @@ export default function FirmDetailsSection() {
                 real practice name.
               </div>
             )}
+            <div
+              style={{
+                marginBottom: 20,
+                padding: 16,
+                borderRadius: 8,
+                border: `1px solid ${B.border}`,
+                background: B.surface,
+                display: 'flex',
+                gap: 16,
+                alignItems: 'center',
+                flexWrap: 'wrap',
+              }}
+            >
+              <div
+                style={{
+                  width: 72,
+                  height: 72,
+                  borderRadius: 12,
+                  border: `1px solid ${B.border}`,
+                  background: B.white,
+                  overflow: 'hidden',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                }}
+              >
+                {logoPreviewUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={logoPreviewUrl}
+                    alt="Firm logo"
+                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                  />
+                ) : (
+                  <span style={{ fontSize: 12, color: B.muted }}>No logo</span>
+                )}
+              </div>
+              <div style={{ flex: 1, minWidth: 200 }}>
+                <div style={{ fontSize: 14, fontWeight: 600, color: B.text, marginBottom: 4 }}>
+                  Firm logo
+                </div>
+                <div style={{ fontSize: 12, color: B.muted, marginBottom: 10, lineHeight: 1.4 }}>
+                  JPEG, PNG, GIF or WebP · max 2 MB. Stored in Object Storage when configured (good
+                  for upload tests).
+                </div>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/gif,image/webp"
+                  style={{ display: 'none' }}
+                  onChange={(e) => void handleLogoUpload(e.target.files?.[0])}
+                />
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    disabled={logoBusy}
+                    onClick={() => fileInputRef.current?.click()}
+                    style={{
+                      padding: '7px 14px',
+                      borderRadius: 8,
+                      border: `1px solid ${B.border}`,
+                      background: B.white,
+                      fontSize: 12,
+                      fontWeight: 600,
+                      cursor: logoBusy ? 'not-allowed' : 'pointer',
+                      color: B.text,
+                    }}
+                  >
+                    {logoBusy ? 'Working…' : firmDetails?.hasLogo ? 'Replace image' : 'Upload image'}
+                  </button>
+                  {firmDetails?.hasLogo && (
+                    <button
+                      type="button"
+                      disabled={logoBusy}
+                      onClick={() => void handleLogoRemove()}
+                      style={{
+                        padding: '7px 14px',
+                        borderRadius: 8,
+                        border: `1px solid ${B.border}`,
+                        background: B.white,
+                        fontSize: 12,
+                        fontWeight: 500,
+                        cursor: logoBusy ? 'not-allowed' : 'pointer',
+                        color: B.redText,
+                      }}
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
               {(
                 [
