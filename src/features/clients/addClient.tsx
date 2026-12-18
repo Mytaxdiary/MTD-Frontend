@@ -237,7 +237,7 @@ export default function AddClient({ navigate = () => {} }: { navigate?: (route: 
       })
       loadPending()
       if (result.relationshipLinked) {
-        setResendQueueError(null)
+        setResendPanelError(null)
       } else if (!result.invitationSent && result.warning) {
         setResendPanelError(`${client.name}: ${result.warning}`)
       }
