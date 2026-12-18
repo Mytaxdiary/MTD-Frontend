@@ -186,7 +186,7 @@ export default function OutreachProspectDetailPage() {
             {data.sendHeld ? 'yes' : 'no'}
             {data.doNotContact ? ' · DNC' : ''}
             {data.currentSequenceId
-              ? ` · sequence step ${data.currentStep ?? '—'}`
+              ? ` · sequence step ${data.currentStep ?? '-'}`
               : ' · no sequence'}
           </p>
 
@@ -230,7 +230,7 @@ export default function OutreachProspectDetailPage() {
             >
               {sequences.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.code} — {s.name}
+                  {s.code} - {s.name}
                 </option>
               ))}
             </select>
@@ -372,7 +372,7 @@ export default function OutreachProspectDetailPage() {
                 </div>
                 <div style={{ color: B.muted, marginTop: 4 }}>
                   {new Date(t.occurredAt).toLocaleString('en-GB')}
-                  {t.summary ? ` — ${t.summary}` : ''}
+                  {t.summary ? ` - ${t.summary}` : ''}
                 </div>
               </div>
             ))}

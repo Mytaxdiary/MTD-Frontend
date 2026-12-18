@@ -43,7 +43,7 @@ jest.mock('@/styles/theme', () => ({
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-// Portal login page has labels without htmlFor — identify inputs by placeholder
+// Portal login page has labels without htmlFor - identify inputs by placeholder
 const getEmailInput = () => screen.getByPlaceholderText('you@example.com')
 const getPasswordInput = () => screen.getByPlaceholderText('Enter your password')
 const getSubmitButton = () => screen.getByRole('button', { name: /sign in/i })

@@ -90,7 +90,7 @@ export default function SecuritySection() {
       const res = await authService.mfaSetup()
       setSecret(res.secret)
       setSetupToken(res.setupToken)
-      // Generate QR locally — no 3rd party service
+      // Generate QR locally - no 3rd party service
       const dataUrl = await QRCode.toDataURL(res.otpauthUrl, { width: 200, margin: 1 })
       setQrDataUrl(dataUrl)
       setPhase('setup-ready')
@@ -159,7 +159,7 @@ export default function SecuritySection() {
         <ConnectedAccountsCard />
       </Suspense>
 
-      {/* Your profile — agent display name */}
+      {/* Your profile - agent display name */}
       <div
         style={{
           background: B.white,
@@ -392,7 +392,7 @@ export default function SecuritySection() {
             <div style={{ marginTop: 20, fontSize: 14, color: B.muted }}>Generating QR code...</div>
           )}
 
-          {/* ─── Setup ready — show QR + secret + code input ─── */}
+          {/* ─── Setup ready - show QR + secret + code input ─── */}
           {phase === 'setup-ready' && (
             <div style={{ marginTop: 20 }}>
               <div

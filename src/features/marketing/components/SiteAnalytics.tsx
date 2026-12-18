@@ -5,7 +5,7 @@ import { env } from '@/lib/env'
 
 /**
  * Loads Google Analytics only when NEXT_PUBLIC_GA_MEASUREMENT_ID is set.
- * Deploy / analytics IDs are ops-owned — leave unset in local/dev.
+ * Deploy / analytics IDs are ops-owned - leave unset in local/dev.
  */
 export default function SiteAnalytics() {
   const id = env.gaMeasurementId

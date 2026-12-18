@@ -382,7 +382,7 @@ export default function PortalDashboard() {
         <MtdScopeNotice />
       </div>
 
-      {/* Task 2 — Liabilities + payment deadlines */}
+      {/* Task 2 - Liabilities + payment deadlines */}
       <Card title="HMRC liabilities">
         {!me?.authorisedAt ? (
           <p style={{ fontSize: 15, color: B.muted, margin: 0 }}>
@@ -432,7 +432,7 @@ export default function PortalDashboard() {
         )}
       </Card>
 
-      {/* Task 2 — How to pay */}
+      {/* Task 2 - How to pay */}
       <Card title="How to pay HMRC">
         {!me?.authorisedAt || !pay ? (
           <p style={{ fontSize: 15, color: B.muted, margin: 0 }}>
@@ -494,7 +494,7 @@ export default function PortalDashboard() {
         )}
       </Card>
 
-      {/* Task 3 — Quarterly submissions per business */}
+      {/* Task 3 - Quarterly submissions per business */}
       <Card title="Quarterly submissions">
         {!me?.authorisedAt ? (
           <p style={{ fontSize: 15, color: B.muted, margin: 0 }}>

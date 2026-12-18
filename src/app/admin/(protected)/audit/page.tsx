@@ -246,7 +246,7 @@ export default function AdminAuditLogsPage() {
                     {formatDateTime(row.createdAt)}
                   </td>
                   <td style={{ padding: '13px 16px', color: B.text }}>
-                    {row.actorEmail ?? '—'}
+                    {row.actorEmail ?? '-'}
                   </td>
                   <td style={{ padding: '13px 16px' }}>
                     <ActionPill action={row.action} />

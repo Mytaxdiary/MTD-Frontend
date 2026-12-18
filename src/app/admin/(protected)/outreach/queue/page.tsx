@@ -104,7 +104,7 @@ export default function OutreachQueuePage() {
                 </div>
                 {t.suggestedTemplate && (
                   <div style={{ fontSize: 12, color: B.muted, marginTop: 4 }}>
-                    Suggested: {t.suggestedTemplate.handbookCode} — {t.suggestedTemplate.name}
+                    Suggested: {t.suggestedTemplate.handbookCode} - {t.suggestedTemplate.name}
                   </div>
                 )}
               </div>

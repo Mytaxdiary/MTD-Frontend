@@ -280,7 +280,7 @@ export default function AdminFirmsPage() {
                     {firm.firmName}
                   </td>
                   <td style={{ padding: '13px 14px', color: B.muted }}>
-                    {firm.ownerEmail ?? '—'}
+                    {firm.ownerEmail ?? '-'}
                   </td>
                   <td style={{ padding: '13px 14px', color: B.muted }}>
                     {formatDate(firm.createdAt)}

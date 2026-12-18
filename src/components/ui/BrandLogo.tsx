@@ -20,7 +20,7 @@ export default function BrandLogo({
   priority = false,
   style,
 }: BrandLogoProps) {
-  // Source asset is roughly 3.2:1 — keep that ratio unless height is forced.
+  // Source asset is roughly 3.2:1 - keep that ratio unless height is forced.
   const resolvedHeight = height ?? Math.round(width / 3.2)
 
   return (

@@ -49,7 +49,7 @@ export default function SSOPlaceholder({
         <a href={authService.googleLoginUrl(returnPath)} style={btnStyle}>
           <span style={{ fontSize: 15, fontWeight: 700 }}>G</span> Continue with Google
         </a>
-        {/* Microsoft paused (Farhan): no MyTaxDiary Microsoft/Entra account yet — re-enable later
+        {/* Microsoft paused (Farhan): no MyTaxDiary Microsoft/Entra account yet - re-enable later
         <a href={authService.microsoftLoginUrl(returnPath)} style={btnStyle}>
           <span style={{ fontSize: 14 }}>⊞</span> Microsoft
         </a>

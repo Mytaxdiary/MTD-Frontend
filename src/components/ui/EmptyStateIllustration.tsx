@@ -1,7 +1,7 @@
 /**
  * Decorative empty-state artwork: an open folder of client records with a
  * paper plane lifting away (mirrors the "chase" motif used across the app).
- * Purely presentational — callers supply the heading and action.
+ * Purely presentational - callers supply the heading and action.
  */
 export default function EmptyStateIllustration({ width = 210 }: { width?: number }) {
   return (

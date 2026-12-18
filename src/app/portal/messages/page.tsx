@@ -73,7 +73,7 @@ export default function PortalMessagesPage() {
             Chat with your accountant
           </h2>
           <p style={{ margin: '5px 0 0', fontSize: 15, color: B.muted }}>
-            Portal chat only — separate from email chasers
+            Portal chat only - separate from email chasers
           </p>
         </div>
         <button
@@ -179,7 +179,7 @@ export default function PortalMessagesPage() {
         >
           {isPreview ? (
             <p style={{ margin: 0, fontSize: 13, color: B.muted }}>
-              Preview mode is read-only — you cannot send messages.
+              Preview mode is read-only - you cannot send messages.
             </p>
           ) : (
             <>

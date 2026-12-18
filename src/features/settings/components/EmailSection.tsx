@@ -29,7 +29,7 @@ const primaryBtn: React.CSSProperties = {
 }
 
 function fmt(date?: string | null): string {
-  if (!date) return '—'
+  if (!date) return '-'
   return new Date(date).toLocaleString('en-GB', {
     day: '2-digit',
     month: 'short',
@@ -42,7 +42,7 @@ function fmt(date?: string | null): string {
 function providerLabel(p?: EmailProvider): string {
   if (p === 'gmail') return 'Gmail'
   if (p === 'outlook') return 'Outlook'
-  return '—'
+  return '-'
 }
 
 export default function EmailSection() {
@@ -265,7 +265,7 @@ export default function EmailSection() {
                 <span style={{ color: B.muted }}>Provider</span>
                 <span style={{ fontWeight: 600 }}>{providerLabel(status?.provider)}</span>
                 <span style={{ color: B.muted }}>Mailbox</span>
-                <span style={{ fontWeight: 600 }}>{status?.emailAddress ?? '—'}</span>
+                <span style={{ fontWeight: 600 }}>{status?.emailAddress ?? '-'}</span>
                 <span style={{ color: B.muted }}>Connected since</span>
                 <span>{fmt(status?.connectedAt)}</span>
                 <span style={{ color: B.muted }}>Token expires</span>

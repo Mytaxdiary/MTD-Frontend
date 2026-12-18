@@ -87,7 +87,7 @@ export interface MfaSetupResponse {
 /**
  * Auth API service.
  * Tokens are managed as httpOnly cookies by the backend.
- * The browser sends/receives them automatically — no manual handling needed.
+ * The browser sends/receives them automatically - no manual handling needed.
  */
 export const authService = {
   login: async (payload: LoginPayload): Promise<AuthResponse> => {
@@ -124,7 +124,7 @@ export const authService = {
   },
 
   /**
-   * Silent refresh — no body needed.
+   * Silent refresh - no body needed.
    * The refresh token httpOnly cookie is sent automatically by the browser.
    */
   refreshToken: async (): Promise<AuthTokens> => {
@@ -140,7 +140,7 @@ export const authService = {
   },
 
   /**
-   * Logout — no body needed.
+   * Logout - no body needed.
    * The backend reads the refresh token from the httpOnly cookie and clears both cookies.
    */
   logout: async (): Promise<void> => {

@@ -1,5 +1,5 @@
 /**
- * Next.js 15.3+ client instrumentation — runs once in the browser.
+ * Next.js 15.3+ client instrumentation - runs once in the browser.
  * PostHog stays off when NEXT_PUBLIC_POSTHOG_KEY is empty (local/CI).
  */
 import posthog from 'posthog-js'

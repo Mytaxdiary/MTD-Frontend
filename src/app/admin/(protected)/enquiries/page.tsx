@@ -250,7 +250,7 @@ export default function AdminEnquiriesPage() {
                   <td style={{ padding: '13px 14px', color: B.muted }}>{row.firm}</td>
                   <td style={{ padding: '13px 14px', color: B.muted }}>{row.email}</td>
                   <td style={{ padding: '13px 14px', color: B.light }}>
-                    {row.planInterest ?? '—'}
+                    {row.planInterest ?? '-'}
                   </td>
                   <td style={{ padding: '13px 14px' }}>
                     <StatusPill status={row.status} />

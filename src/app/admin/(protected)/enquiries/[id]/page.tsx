@@ -55,7 +55,7 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
     >
       <div style={{ color: B.muted, fontWeight: 500 }}>{label}</div>
       <div style={{ color: B.text, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
-        {value ?? '—'}
+        {value ?? '-'}
       </div>
     </div>
   )

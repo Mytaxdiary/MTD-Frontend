@@ -61,7 +61,7 @@ export function useCurrentUser(): CurrentUserContextValue {
   return ctx
 }
 
-/** Returns "JW" from "Jane Walker" — first letter of first two words. Fallback "?". */
+/** Returns "JW" from "Jane Walker" - first letter of first two words. Fallback "?". */
 export function userInitials(name?: string | null): string {
   if (!name) return '?'
   const parts = name.trim().split(/\s+/)

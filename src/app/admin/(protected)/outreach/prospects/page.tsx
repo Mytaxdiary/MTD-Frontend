@@ -298,9 +298,9 @@ export default function OutreachProspectsPage() {
                 >
                   <td style={{ padding: '10px 12px' }}>{c.email}</td>
                   <td style={{ padding: '10px 12px' }}>
-                    {[c.firstName, c.lastName].filter(Boolean).join(' ') || '—'}
+                    {[c.firstName, c.lastName].filter(Boolean).join(' ') || '-'}
                   </td>
-                  <td style={{ padding: '10px 12px' }}>{c.firm?.name || '—'}</td>
+                  <td style={{ padding: '10px 12px' }}>{c.firm?.name || '-'}</td>
                   <td style={{ padding: '10px 12px' }}>{c.status}</td>
                   <td style={{ padding: '10px 12px' }}>{c.sendHeld ? 'Yes' : 'No'}</td>
                   <td style={{ padding: '10px 12px' }}>{formatDate(c.updatedAt)}</td>

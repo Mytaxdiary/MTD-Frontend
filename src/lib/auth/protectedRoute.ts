@@ -20,7 +20,7 @@ export const DEFAULT_ADMIN_LOGIN_ROUTE = '/admin/login'
 
 /**
  * Server-side auth check used by the protected layout.
- * Reads mtd_session — lightweight non-httpOnly cookie (value firm|admin|1 legacy).
+ * Reads mtd_session - lightweight non-httpOnly cookie (value firm|admin|1 legacy).
  */
 export async function checkAuth(): Promise<boolean> {
   const cookieStore = await cookies()

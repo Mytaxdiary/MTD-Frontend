@@ -26,7 +26,7 @@ export default function NotificationBell() {
       const n = await appNotificationsService.unreadCount()
       setCount(n)
     } catch {
-      // silent — count badge is best-effort
+      // silent - count badge is best-effort
     }
   }, [])
 
@@ -150,7 +150,7 @@ export default function NotificationBell() {
       </button>
       </Tooltip>
 
-      {/* Dropdown panel — opens upward from the bottom of the sidebar */}
+      {/* Dropdown panel - opens upward from the bottom of the sidebar */}
       {open && (
         <div
           role="dialog"

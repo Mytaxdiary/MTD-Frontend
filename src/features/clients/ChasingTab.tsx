@@ -67,7 +67,7 @@ function ChaseRow({
       await chaseService.updateStatus(entry.id, newStatus)
       onStatusUpdate(entry.id, newStatus)
     } catch {
-      // silently ignore — status badge stays unchanged
+      // silently ignore - status badge stays unchanged
     } finally {
       setUpdating(false)
     }

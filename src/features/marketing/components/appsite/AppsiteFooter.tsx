@@ -2,7 +2,7 @@ import { SITE_APP_LOGIN, SITE_APP_REGISTER, SITE_HOME, SITE_LEGAL, SITE_PAGES } 
 
 /**
  * Shared marketing footer for inner pages. Markup mirrors the `.site-footer`
- * block in MTD-AppSite/*.html. Static — no interactivity required.
+ * block in MTD-AppSite/*.html. Static - no interactivity required.
  */
 export default function AppsiteFooter() {
   return (

@@ -222,7 +222,7 @@ export default function ContactEnquiryForm({ initialPlan = '' }: ContactEnquiryF
                 />
               </label>
 
-              {/* Honeypot — visually hidden from people */}
+              {/* Honeypot - visually hidden from people */}
               <label className="mtd-hp" aria-hidden tabIndex={-1}>
                 <span>Website</span>
                 <input

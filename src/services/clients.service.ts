@@ -24,7 +24,7 @@ export interface ClientRecord {
   preferredName?: string
   agentType: string
   invitationId?: string
-  /** HMRC invitation status (open string — API may return values beyond the common set). */
+  /** HMRC invitation status (open string - API may return values beyond the common set). */
   invitationStatus: string
   invitationSentAt?: string
   invitationExpiresAt?: string
@@ -34,7 +34,7 @@ export interface ClientRecord {
   /** Staff user this client is assigned to. Null when unassigned. */
   assignedToUserId?: string | null
   createdAt: string
-  /** Present on list responses — HMRC businesses with per-business chase stats */
+  /** Present on list responses - HMRC businesses with per-business chase stats */
   businesses?: ClientBusinessRow[]
 }
 
@@ -64,7 +64,7 @@ export interface CreateClientPayload {
   utr?: string
   agentType?: string
   personalMessage?: string
-  /** When false, save client only — send HMRC invite later via Resend. Default true. */
+  /** When false, save client only - send HMRC invite later via Resend. Default true. */
   sendHmrcInvitation?: boolean
 }
 
@@ -592,7 +592,7 @@ export const clientsService = {
     return res.data.data
   },
 
-  /** Add Client panel — pending/expired/declined + accepted without authorisedAt */
+  /** Add Client panel - pending/expired/declined + accepted without authorisedAt */
   async listInvitationPanel(): Promise<ClientRecord[]> {
     const res = await apiClient.get<{ data: ClientRecord[] }>('/clients/invitation-panel')
     return res.data.data
@@ -895,7 +895,7 @@ export const clientsService = {
     return res.data.data
   },
 
-  /** Sandbox only — create a UK property income source on an authorised test client. */
+  /** Sandbox only - create a UK property income source on an authorised test client. */
   async createUkPropertyTestBusiness(id: string): Promise<BusinessListResponse> {
     const res = await apiClient.post<{ data: BusinessListResponse }>(
       `/clients/${id}/sandbox/uk-property-business`,

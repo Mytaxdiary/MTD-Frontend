@@ -8,9 +8,9 @@ import { useState } from 'react'
  * Placed in app/layout.tsx so all routes can use useQuery/useMutation.
  *
  * Default config:
- * - staleTime: 60s  — data stays fresh for 1 minute before a background refetch
- * - retry: 1        — one automatic retry on failure
- * - refetchOnWindowFocus: false — avoids unexpected refetches when switching tabs
+ * - staleTime: 60s  - data stays fresh for 1 minute before a background refetch
+ * - retry: 1        - one automatic retry on failure
+ * - refetchOnWindowFocus: false - avoids unexpected refetches when switching tabs
  */
 export default function QueryProvider({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(

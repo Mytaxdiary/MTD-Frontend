@@ -6,7 +6,7 @@ export interface DeletionStatus {
 }
 
 export interface ExportResult {
-  /** Temporary blob URL — caller is responsible for revoking it after download. */
+  /** Temporary blob URL - caller is responsible for revoking it after download. */
   blobUrl: string
   filename: string
 }

@@ -16,7 +16,7 @@ export default function AuthPageLayout({
   footerContent,
 }: AuthPageLayoutProps) {
   return (
-    // WCAG 1.3.6 — <main> identifies the primary content region on auth pages.
+    // WCAG 1.3.6 - <main> identifies the primary content region on auth pages.
     <main
       id="main-content"
       tabIndex={-1}
@@ -32,7 +32,7 @@ export default function AuthPageLayout({
       }}
     >
       <div style={{ width: '100%', maxWidth }}>
-        {/* Logo — product name is in the image alt text */}
+        {/* Logo - product name is in the image alt text */}
         <div
           style={{
             display: 'flex',
@@ -51,11 +51,11 @@ export default function AuthPageLayout({
           >
             <BrandLogo width={260} priority />
           </div>
-          {/* WCAG 1.4.3 — subtitle: #64748B on #F8FAFC → 4.6:1 ✓ */}
+          {/* WCAG 1.4.3 - subtitle: #64748B on #F8FAFC → 4.6:1 ✓ */}
           <div style={{ fontSize: 13, color: B.muted, marginTop: 4 }}>{subtitle}</div>
         </div>
 
-        {/* Card — heading inside provides page-level context for screen readers */}
+        {/* Card - heading inside provides page-level context for screen readers */}
         <div
           style={{
             background: B.white,

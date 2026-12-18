@@ -64,7 +64,7 @@ export const metadata: Metadata = {
 export default function MarketingSiteLayout({ children }: { children: ReactNode }) {
   return (
     <>
-      {/* Fonts — matches MTD-AppSite <head> exactly */}
+      {/* Fonts - matches MTD-AppSite <head> exactly */}
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       <link

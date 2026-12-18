@@ -149,7 +149,7 @@ export default function OutreachTemplatesPage() {
                   <td style={{ padding: '10px 12px', fontWeight: 600 }}>{t.handbookCode}</td>
                   <td style={{ padding: '10px 12px' }}>{t.version}</td>
                   <td style={{ padding: '10px 12px' }}>{t.name}</td>
-                  <td style={{ padding: '10px 12px' }}>{t.subject || '—'}</td>
+                  <td style={{ padding: '10px 12px' }}>{t.subject || '-'}</td>
                   <td style={{ padding: '10px 12px' }}>{t.linkAsset}</td>
                 </tr>
               ))}
@@ -246,7 +246,7 @@ export default function OutreachTemplatesPage() {
                 Subject
               </div>
               <p style={{ margin: 0, fontSize: 15, color: B.text, whiteSpace: 'pre-wrap' }}>
-                {selected.subject?.trim() ? selected.subject : '— (no subject / LinkedIn note)'}
+                {selected.subject?.trim() ? selected.subject : '- (no subject / LinkedIn note)'}
               </p>
             </div>
 

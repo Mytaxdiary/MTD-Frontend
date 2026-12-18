@@ -3,7 +3,7 @@ import { captureEvent } from '@/lib/analytics/posthog'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
-/** Shape returned by GET /chase/clients — one row per business × open quarter */
+/** Shape returned by GET /chase/clients - one row per business × open quarter */
 export interface ChaseClientRecord {
   /** Unique row key: clientId::businessId::periodStartDate */
   rowKey: string
@@ -17,9 +17,9 @@ export interface ChaseClientRecord {
   /** Full legal name (list display) */
   name: string
   preferredName?: string
-  /** Preferred name if set, otherwise first name — used for {name} in templates */
+  /** Preferred name if set, otherwise first name - used for {name} in templates */
   greetingName: string
-  /** NINO — legacy {business} */
+  /** NINO - legacy {business} */
   business: string
   deadline: string
   /** positive = overdue days, negative = days remaining */

@@ -66,7 +66,7 @@ function tokenStatusLabel(status?: HmrcStatus): string {
   return 'Active'
 }
 
-/** ARN is rendered separately as an editable row — excluded from this list */
+/** ARN is rendered separately as an editable row - excluded from this list */
 function buildRows(
   status: HmrcStatus | null,
   fraudTested: boolean,
@@ -447,7 +447,7 @@ export default function HmrcSection() {
                   </div>
                 )}
 
-                {/* ARN row — editable when connected */}
+                {/* ARN row - editable when connected */}
                 <div
                   style={{
                     display: 'flex',

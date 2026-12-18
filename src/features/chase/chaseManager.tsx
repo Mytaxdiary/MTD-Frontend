@@ -104,7 +104,7 @@ export default function ChaseManager({
 
   const [selected, setSelected] = useState(new Set<string>())
   const [sending, setSending] = useState(false)
-  // `sent` removed — we reload clients after send instead of local optimistic state
+  // `sent` removed - we reload clients after send instead of local optimistic state
   const [sendError, setSendError] = useState<string | null>(null)
   const [preselectNote, setPreselectNote] = useState<string | null>(null)
   const [typeFilter, setTypeFilter] = useState('all')
@@ -336,7 +336,7 @@ export default function ChaseManager({
   /* ── template helpers ── */
   const currentTemplate = templates.find((t) => t.id === selectedTemplateId) ?? null
 
-  // First selected business row — used to render a live preview
+  // First selected business row - used to render a live preview
   const previewClient = chaseClients.find((c) => selected.has(c.rowKey)) ?? null
 
   const previewVars = previewClient
@@ -435,7 +435,7 @@ export default function ChaseManager({
       }
       setEditMode(null)
     } catch {
-      /* silently ignore — template stays in list */
+      /* silently ignore - template stays in list */
     } finally {
       setDeletingId(null)
     }

@@ -254,7 +254,7 @@ export default function AppsiteContactForm({ initialPlan = '' }: ContactFormProp
                   <span className="err">{errors.message}</span>
                 </div>
 
-                {/* Honeypot — hidden from people, catches bots */}
+                {/* Honeypot - hidden from people, catches bots */}
                 <div aria-hidden style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, overflow: 'hidden' }}>
                   <label htmlFor="c-website">Website</label>
                   <input

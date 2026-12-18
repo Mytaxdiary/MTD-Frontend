@@ -32,8 +32,8 @@ interface Props {
   sections?: { k: SectionKey; l: string; i: string }[]
 }
 
-// WCAG 4.1.2 — use <button> so items are keyboard-reachable (Tab + Enter/Space).
-// WCAG 1.4.3 — active text: B.text (#0F172A) on B.white (#FFFFFF) → 19.1:1 ✓
+// WCAG 4.1.2 - use <button> so items are keyboard-reachable (Tab + Enter/Space).
+// WCAG 1.4.3 - active text: B.text (#0F172A) on B.white (#FFFFFF) → 19.1:1 ✓
 //              inactive text: B.muted (#64748B) on transparent/surface → 4.6:1 ✓
 export default function SettingsSidebar({
   active,

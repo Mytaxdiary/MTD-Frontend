@@ -9,7 +9,7 @@ import {
 } from '@/services/clients.service'
 
 function fmtDate(date?: string | null): string {
-  if (!date) return '—'
+  if (!date) return '-'
   return new Date(date).toLocaleDateString('en-GB', {
     day: '2-digit',
     month: 'short',

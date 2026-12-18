@@ -7,7 +7,7 @@ import B from '@/styles/theme'
 import { adminService, type AdminFirmDetail } from '@/services/admin.service'
 
 function formatDate(iso: string | null): string {
-  if (!iso) return '—'
+  if (!iso) return '-'
   try {
     return new Date(iso).toLocaleString('en-GB', {
       day: 'numeric',
@@ -22,7 +22,7 @@ function formatDate(iso: string | null): string {
 }
 
 function formatShortDate(iso: string | null): string {
-  if (!iso) return '—'
+  if (!iso) return '-'
   try {
     return new Date(iso).toLocaleDateString('en-GB', {
       day: 'numeric',
@@ -47,7 +47,7 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
       }}
     >
       <div style={{ color: B.muted, fontWeight: 500 }}>{label}</div>
-      <div style={{ color: B.text }}>{value ?? '—'}</div>
+      <div style={{ color: B.text }}>{value ?? '-'}</div>
     </div>
   )
 }
@@ -548,7 +548,7 @@ export default function AdminFirmDetailPage() {
             />
             <Row label="Trial starts" value={formatShortDate(firm.trialStartsAt)} />
             <Row label="Trial ends" value={formatShortDate(firm.trialEndsAt)} />
-            <Row label="Trial email domain" value={firm.trialEmailDomain ?? '—'} />
+            <Row label="Trial email domain" value={firm.trialEmailDomain ?? '-'} />
             <Row
               label="Billable clients"
               value={`${firm.billableClientCount ?? firm.clientCount} (allowance ${firm.includedClientAllowance ?? 50})`}
@@ -559,7 +559,7 @@ export default function AdminFirmDetailPage() {
                 firm.stripeCustomerId ? (
                   <code style={{ fontSize: 12.5 }}>{firm.stripeCustomerId}</code>
                 ) : (
-                  '—'
+                  '-'
                 )
               }
             />
@@ -569,7 +569,7 @@ export default function AdminFirmDetailPage() {
                 firm.stripeSubscriptionId ? (
                   <code style={{ fontSize: 12.5 }}>{firm.stripeSubscriptionId}</code>
                 ) : (
-                  '—'
+                  '-'
                 )
               }
             />

@@ -3,7 +3,7 @@ import { checkAdminAuth } from '@/lib/auth/protectedRoute'
 import AdminShell from '@/components/admin/AdminShell'
 
 /**
- * Protected admin layout — platform product-owner only.
+ * Protected admin layout - platform product-owner only.
  */
 export default async function AdminProtectedLayout({ children }: { children: React.ReactNode }) {
   const isAdmin = await checkAdminAuth()

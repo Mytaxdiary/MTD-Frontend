@@ -11,7 +11,7 @@ type FormFieldProps = {
 }
 
 /**
- * WCAG 1.3.1 / 4.1.2 — FormField automatically:
+ * WCAG 1.3.1 / 4.1.2 - FormField automatically:
  *  - Generates a stable id and wires <label htmlFor> to the first child input.
  *  - Associates error text via aria-describedby so screen readers announce it.
  *  - Adds aria-invalid="true" on the input when an error is present.
@@ -45,7 +45,7 @@ export default function FormField({ label, error, hint, mb = 18, children }: For
 
   return (
     <div style={{ marginBottom: mb }}>
-      {/* WCAG 1.4.3 — label: #64748B on #FFFFFF → 4.6:1 ✓ */}
+      {/* WCAG 1.4.3 - label: #64748B on #FFFFFF → 4.6:1 ✓ */}
       <label
         htmlFor={id}
         style={{ fontSize: 12, fontWeight: 600, color: B.muted, display: 'block', marginBottom: 6 }}
@@ -61,7 +61,7 @@ export default function FormField({ label, error, hint, mb = 18, children }: For
 
       {enhancedChildren}
 
-      {/* WCAG 4.1.3 — role="alert" announces the error immediately to screen readers */}
+      {/* WCAG 4.1.3 - role="alert" announces the error immediately to screen readers */}
       {error && (
         <div
           id={errorId}

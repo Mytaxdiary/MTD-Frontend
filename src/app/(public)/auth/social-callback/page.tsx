@@ -37,7 +37,7 @@ function SocialCallbackContent() {
             captureEvent('trial_started', { method: 'google', audience: 'firm' })
           }
         } catch {
-          /* session optional for analytics — still enter the app */
+          /* session optional for analytics - still enter the app */
         }
         if (cancelled) return
         router.replace('/dashboard')

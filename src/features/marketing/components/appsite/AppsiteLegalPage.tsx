@@ -40,7 +40,7 @@ export default function AppsiteLegalPage({
 
       <section>
         <div className="wrap">
-          {/* No .reveal here — long legal docs never hit the 12% IO threshold, so they stayed opacity:0 */}
+          {/* No .reveal here - long legal docs never hit the 12% IO threshold, so they stayed opacity:0 */}
           <div style={{ maxWidth: 760 }}>
             {children}
 

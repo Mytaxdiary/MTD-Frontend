@@ -2,7 +2,7 @@ import type { HmrcAccountDocumentDetail } from '@/services/clients.service'
 
 const SANDBOX_SENTINEL = 99999999999.99
 
-/** HMRC sandbox returns ±99999999999.99 as placeholder — treat as missing. */
+/** HMRC sandbox returns ±99999999999.99 as placeholder - treat as missing. */
 export function sanitizeHmrcAmount(value?: number | null): number | null {
   if (value == null || Number.isNaN(value)) return null
   if (Math.abs(value) >= SANDBOX_SENTINEL - 1) return null
@@ -12,7 +12,7 @@ export function sanitizeHmrcAmount(value?: number | null): number | null {
 export function formatLiabilityDescription(doc: HmrcAccountDocumentDetail): string {
   const taxYear = doc.taxYear ? ` ${doc.taxYear}` : ''
   // HMRC sandbox sometimes puts the charge type in documentText rather than
-  // documentDescription — check both so the switch matches correctly.
+  // documentDescription - check both so the switch matches correctly.
   const chargeType = doc.documentDescription ?? doc.documentText ?? ''
   const fallback = doc.documentText ?? doc.documentDescription ?? 'Charge'
   switch (chargeType) {

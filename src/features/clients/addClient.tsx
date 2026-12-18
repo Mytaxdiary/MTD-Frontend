@@ -77,13 +77,13 @@ function invitationBadge(inv: ClientRecord): InvBadge {
       border: '#FECACA',
     },
     accepted: {
-      label: 'Accepted — linking',
+      label: 'Accepted - linking',
       bg: '#EEF2FF',
       c: '#3730A3',
       border: '#C7D2FE',
     },
     'partial-auth': {
-      label: 'Partial auth — linking',
+      label: 'Partial auth - linking',
       bg: '#EEF2FF',
       c: '#3730A3',
       border: '#C7D2FE',
@@ -126,7 +126,7 @@ function invitationHint(inv: ClientRecord): string {
       return 'Client removed your firm as their agent'
     case 'accepted':
     case 'partial-auth':
-      return 'Client accepted — waiting for HMRC relationship to activate. Refresh from the client page if this persists.'
+      return 'Client accepted - waiting for HMRC relationship to activate. Refresh from the client page if this persists.'
     default:
       return ''
   }
@@ -144,7 +144,7 @@ export default function AddClient({ navigate = () => {} }: { navigate?: (route: 
   )
   const [agentType, setAgentType] = useState('main')
   const [showAdvanced, setShowAdvanced] = useState(false)
-  /** When true, save client only — HMRC invite sent later via Resend. */
+  /** When true, save client only - HMRC invite sent later via Resend. */
   const [deferHmrcInvite, setDeferHmrcInvite] = useState(false)
   const [sent, setSent] = useState(false)
   const [invitationSent, setInvitationSent] = useState(true)
@@ -531,7 +531,7 @@ export default function AddClient({ navigate = () => {} }: { navigate?: (route: 
                     <span style={{ fontSize: 11, color: B.muted, lineHeight: 1.5, display: 'block', marginTop: 2 }}>
                       Use for existing clients already authorised with you at HMRC (we check and link
                       them), or to add now and invite later via Resend. We always check for an existing
-                      HMRC link first — even if this box is unchecked.
+                      HMRC link first - even if this box is unchecked.
                     </span>
                   </span>
                 </label>
@@ -785,11 +785,11 @@ export default function AddClient({ navigate = () => {} }: { navigate?: (route: 
                 </div>
                 <div style={{ fontSize: 18, fontWeight: 700, marginBottom: 8 }}>
                   {relationshipLinked
-                    ? `${sentClient.name} linked — already authorised`
+                    ? `${sentClient.name} linked - already authorised`
                     : invitationSent
                       ? `Invitation sent to ${sentClient.name}`
                       : invitationDeferred
-                        ? `${sentClient.name} added — invite later`
+                        ? `${sentClient.name} added - invite later`
                         : `Client saved (invitation not sent)`}
                 </div>
                 {relationshipLinked ? (
@@ -803,7 +803,7 @@ export default function AddClient({ navigate = () => {} }: { navigate?: (route: 
                     }}
                   >
                     HMRC already has an active agent relationship for this client. They are marked
-                    authorised — open their profile to load businesses, obligations, and accounts.
+                    authorised - open their profile to load businesses, obligations, and accounts.
                   </div>
                 ) : invitationSent ? (
                   <>
@@ -857,7 +857,7 @@ export default function AddClient({ navigate = () => {} }: { navigate?: (route: 
                         <strong>{sentClient.name}</strong> is on your client list. No active HMRC
                         relationship was found and no invitation was sent.
                         <p style={{ margin: '10px 0 0', fontSize: 12, color: B.amberText }}>
-                          HMRC data will not load until you send the invite (Resend) and they accept —
+                          HMRC data will not load until you send the invite (Resend) and they accept -
                           or until HMRC shows an active relationship for this NINO and postcode.
                         </p>
                       </>
@@ -917,7 +917,7 @@ export default function AddClient({ navigate = () => {} }: { navigate?: (route: 
             )}
           </div>
 
-          {/* Right panel — top-aligned with form because tabs are outside the grid */}
+          {/* Right panel - top-aligned with form because tabs are outside the grid */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             {/* Invitations panel */}
             <div

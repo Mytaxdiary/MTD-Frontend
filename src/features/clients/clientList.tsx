@@ -60,7 +60,7 @@ function mapToRows(c: ClientRecord): ClientListRow[] {
         businessId: null,
         name: c.name,
         nino: c.nino,
-        businessName: '—',
+        businessName: '-',
         type: [],
         mtd,
         deadline: 'N/A',
@@ -147,7 +147,7 @@ const Badge = ({ status }: { status: string }) => {
       c: B.amberText,
       b: '#FDE68A',
       l: 'Invite accepted',
-      tip: 'Client accepted — firm authorisation is completing',
+      tip: 'Client accepted - firm authorisation is completing',
     },
     'partial-auth': {
       bg: B.amberBg,
@@ -168,7 +168,7 @@ const Badge = ({ status }: { status: string }) => {
       c: B.muted,
       b: B.border,
       l: 'Expired',
-      tip: 'Invitation expired — resend to invite again',
+      tip: 'Invitation expired - resend to invite again',
     },
   }
   const s =
@@ -242,7 +242,7 @@ export default function ClientList({
   const [sortCol, setSortCol] = useState('name')
   const [sortDir, setSortDir] = useState('asc')
 
-  // UI state — selected rowKeys (clientId::businessId)
+  // UI state - selected rowKeys (clientId::businessId)
   const [selected, setSelected] = useState(new Set<string>())
   const [cols, setCols] = useState<Record<ColKeys, boolean>>(defaultCols)
   const [showColPicker, setShowColPicker] = useState(false)
@@ -1074,7 +1074,7 @@ export default function ClientList({
                 Prev
               </button>
 
-              {/* Page number buttons — show up to 5 around current page */}
+              {/* Page number buttons - show up to 5 around current page */}
               {Array.from({ length: totalPages }, (_, i) => i + 1)
                 .filter((p) => p === 1 || p === totalPages || Math.abs(p - page) <= 2)
                 .reduce<(number | 'ellipsis')[]>((acc, p, idx, arr) => {

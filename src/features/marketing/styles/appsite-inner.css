@@ -1,7 +1,7 @@
 /* ==========================================================================
-   My Tax Diary — shared stylesheet
+   My Tax Diary - shared stylesheet
    Every page on the site loads this one file.
-   Design tokens live in :root — change a brand colour once, here.
+   Design tokens live in :root - change a brand colour once, here.
    ========================================================================== */
 
 :root{
@@ -175,7 +175,7 @@ section{padding:80px 0}
 .mock{background:#fff;border-radius:18px;box-shadow:var(--shadow-xl);overflow:hidden;position:relative;border:1px solid #e9f1f6}
 .mock-top{display:flex;align-items:center;justify-content:space-between;padding:13px 18px;border-bottom:1px solid var(--line-soft)}
 
-/* Dashboard mockup logo — intentionally smaller than the main site logo */
+/* Dashboard mockup logo - intentionally smaller than the main site logo */
 .mock-logo{
   display:flex;
   align-items:center;

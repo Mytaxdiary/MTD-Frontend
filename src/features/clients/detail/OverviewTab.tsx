@@ -62,7 +62,7 @@ function ReceivedFilesCard({ clientId }: { clientId: string }) {
       document.body.removeChild(a)
       URL.revokeObjectURL(url)
     } catch {
-      // silently ignore — file may not exist
+      // silently ignore - file may not exist
     } finally {
       setDownloading(null)
     }

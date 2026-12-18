@@ -9,7 +9,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <TokenRefreshProvider>
       <CurrentUserProvider>
-        {/* WCAG 2.4.1 — Skip navigation link */}
+        {/* WCAG 2.4.1 - Skip navigation link */}
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>

@@ -175,7 +175,7 @@ export function useAuth() {
       try {
         await authService.logout()
       } catch {
-        // Ignore logout API errors — always clear session and redirect
+        // Ignore logout API errors - always clear session and redirect
       } finally {
         clearAccessTokenExpiry()
         clearSessionCookie()

@@ -19,7 +19,7 @@ export type SessionKind = 'firm' | 'admin'
 
 const IS_PROD = process.env.NODE_ENV === 'production'
 const SECURE_FLAG = IS_PROD ? '; Secure' : ''
-const SESSION_MAX_AGE = 60 * 60 * 24 * 7 // 7 days — aligned with refresh token TTL
+const SESSION_MAX_AGE = 60 * 60 * 24 * 7 // 7 days - aligned with refresh token TTL
 
 /** Call this after a successful login or register response. */
 export function setSessionCookie(kind: SessionKind = 'firm'): void {

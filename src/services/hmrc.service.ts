@@ -113,7 +113,7 @@ export const hmrcService = {
     return res.data.data
   },
 
-  /** Disconnect HMRC — removes stored tokens for this firm. */
+  /** Disconnect HMRC - removes stored tokens for this firm. */
   async disconnect(): Promise<void> {
     await apiClient.delete('/hmrc/disconnect')
   },
@@ -136,7 +136,7 @@ export const hmrcService = {
     return res.data.data
   },
 
-  /** HMRC sandbox — create agent + individual test users. */
+  /** HMRC sandbox - create agent + individual test users. */
   async createSandboxTestUsers(): Promise<SandboxTestUsersResult> {
     const res = await apiClient.post<{ data: SandboxTestUsersResult }>('/hmrc/sandbox/test-users')
     return res.data.data

@@ -1,4 +1,4 @@
-// Hand-maintained — reflects the agreed usage-pricing model (billing-stripe-plan.md).
+// Hand-maintained - reflects the agreed usage-pricing model (billing-stripe-plan.md).
 // Calculator markup is wired up by the "PRICING: ESTIMATOR" block in public/site/site.js,
 // which calls the public, no-auth GET /billing/public/estimate endpoint so the number
 // shown here can never drift from Settings or the real quote.

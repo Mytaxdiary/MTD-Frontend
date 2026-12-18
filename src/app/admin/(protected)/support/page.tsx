@@ -135,7 +135,7 @@ export default function AdminSupportPage() {
         <p style={{ margin: '0 0 14px', fontSize: 13.5, color: B.muted, lineHeight: 1.5 }}>
           Used when a new firm registers (0 = no free trial). Current value:{' '}
           <strong style={{ color: B.text }}>
-            {loading ? '…' : `${trialDays ?? '—'} day${trialDays === 1 ? '' : 's'}`}
+            {loading ? '…' : `${trialDays ?? '-'} day${trialDays === 1 ? '' : 's'}`}
           </strong>
           . Changing this does not alter firms already on a trial.
         </p>

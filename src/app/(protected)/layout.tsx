@@ -3,7 +3,7 @@ import { checkAuth, getSessionKind } from '@/lib/auth/protectedRoute'
 import AppShell from '@/components/layout/appShell'
 
 /**
- * Protected layout — wraps authenticated firm (accountant) routes.
+ * Protected layout - wraps authenticated firm (accountant) routes.
  * Platform admins are sent to /admin.
  */
 export default async function ProtectedLayout({ children }: { children: React.ReactNode }) {

@@ -67,7 +67,7 @@ async function attachFraudContext(
   config: InternalAxiosRequestConfig
 ): Promise<InternalAxiosRequestConfig> {
   if (typeof window === 'undefined') return config
-  // Auth routes do not call HMRC — skip custom header to avoid unnecessary CORS preflight
+  // Auth routes do not call HMRC - skip custom header to avoid unnecessary CORS preflight
   if (isAuthRoute(config.url)) return config
   // Always attach browser payload. Missing X-Hmrc-Fraud-Context caused HMRC
   // "Header required" findings (Device-ID / Timezone / Connection-Method / …).

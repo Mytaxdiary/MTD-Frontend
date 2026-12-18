@@ -33,7 +33,7 @@ const html = `<section class="page-hero">
           height="800"
         >
       </div>
-      <!-- OLD MOCK (kept for now — do not delete)
+      <!-- OLD MOCK (kept for now - do not delete)
       <div class="panel">
         <div class="panel-bar"><i></i><i></i><i></i></div>
         <div class="panel-body">
@@ -92,7 +92,7 @@ const html = `<section class="page-hero">
           height="800"
         >
       </div>
-      <!-- OLD MOCK (kept for now — do not delete)
+      <!-- OLD MOCK (kept for now - do not delete)
       <div class="panel">
         <div class="panel-bar"><i></i><i></i><i></i></div>
         <div class="panel-body">
@@ -127,7 +127,7 @@ const html = `<section class="page-hero">
           height="800"
         >
       </div>
-      <!-- OLD MOCK (kept for now — do not delete)
+      <!-- OLD MOCK (kept for now - do not delete)
       <div class="panel">
         <div class="panel-bar"><i></i><i></i><i></i></div>
         <div class="panel-body">
@@ -163,7 +163,7 @@ const html = `<section class="page-hero">
           height="800"
         >
       </div>
-      <!-- OLD MOCK (kept for now — do not delete)
+      <!-- OLD MOCK (kept for now - do not delete)
       <div class="panel">
         <div class="panel-bar"><i></i><i></i><i></i></div>
         <div class="panel-body">
@@ -199,7 +199,7 @@ const html = `<section class="page-hero">
           height="800"
         >
       </div>
-      <!-- OLD MOCK (kept for now — do not delete)
+      <!-- OLD MOCK (kept for now - do not delete)
       <div class="panel">
         <div class="panel-bar"><i></i><i></i><i></i></div>
         <div class="panel-body">

@@ -34,7 +34,7 @@ const PIPELINE_TIPS: Record<PipelineStatus, string> = {
   'pending-invite': 'Waiting for the client to accept your HMRC invitation',
   'not-started': 'Authorised, but not chased yet this quarter',
   chased: 'A chase email was sent this quarter',
-  'records-received': 'Client records are in — ready for your review',
+  'records-received': 'Client records are in - ready for your review',
   'ready-for-review': 'Figures are ready for a final check before filing',
   submitted: 'Filed to HMRC this quarter',
 }
@@ -172,7 +172,7 @@ const MetricCard = ({
       transition: 'border-color 0.15s, box-shadow 0.15s',
     }}
   >
-    {/* Colour rail — the card's status accent */}
+    {/* Colour rail - the card's status accent */}
     <span
       aria-hidden="true"
       style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 3, background: color }}
@@ -307,7 +307,7 @@ export default function Dashboard({ navigate = () => {} }: { navigate?: (route: 
       const data = await dashboardService.getSummary()
       setSummary(data)
     } catch {
-      // keep summary null — component renders with empty state
+      // keep summary null - component renders with empty state
     } finally {
       setLoading(false)
     }
@@ -349,7 +349,7 @@ export default function Dashboard({ navigate = () => {} }: { navigate?: (route: 
 
   return (
     <div style={{ flex: 1, overflow: 'auto', display: 'flex', flexDirection: 'column' }}>
-      {/* Header — sits directly on the page surface, no separate bar */}
+      {/* Header - sits directly on the page surface, no separate bar */}
       <div
         style={{
           padding: '22px 24px 18px',
@@ -515,7 +515,7 @@ export default function Dashboard({ navigate = () => {} }: { navigate?: (route: 
       )}
 
       <div style={{ padding: '0 24px 24px', flex: 1 }}>
-        {/* Metric cards — pipeline counts (same vocabulary as list / kanban / year) */}
+        {/* Metric cards - pipeline counts (same vocabulary as list / kanban / year) */}
         <div style={{ display: 'flex', gap: 14, marginBottom: 18 }}>
           <MetricCard
             label="Pending invites"
@@ -888,7 +888,7 @@ export default function Dashboard({ navigate = () => {} }: { navigate?: (route: 
           </div>
         )}
 
-        {/* KANBAN VIEW — same pipeline columns as Status badges */}
+        {/* KANBAN VIEW - same pipeline columns as Status badges */}
         {view === 'kanban' && (
           <div
             style={{

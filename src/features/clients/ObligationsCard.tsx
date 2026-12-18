@@ -261,7 +261,7 @@ function CrystallisationTimeline({ items }: { items: CrystallisationObligation[]
 }
 
 function statusLabel(status: string | null | undefined): string {
-  if (!status) return '—'
+  if (!status) return '-'
   if (isPipelineStatus(status)) return PIPELINE_STATUS_LABELS[status]
   return status
 }
@@ -709,7 +709,7 @@ export default function ObligationsCard({
           <ObligationTimeline details={obligationDetails} />
         )}
 
-        {/* Final Declaration — above the main divider */}
+        {/* Final Declaration - above the main divider */}
         <div style={{ marginTop: 20 }}>
           <div
             style={{
@@ -776,7 +776,7 @@ export default function ObligationsCard({
           )}
         </div>
 
-        {/* Client History — below the main divider */}
+        {/* Client History - below the main divider */}
         <div style={{ borderTop: `1px solid ${B.borderLight}`, marginTop: 20, paddingTop: 16 }}>
           <ClientHistorySection clientId={client.id} />
         </div>

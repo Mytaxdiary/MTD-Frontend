@@ -36,7 +36,7 @@ function formatGbp(n: number): string {
 }
 
 function formatDate(iso: string | null): string {
-  if (!iso) return '—'
+  if (!iso) return '-'
   try {
     return new Date(iso).toLocaleDateString('en-GB', {
       day: 'numeric',
@@ -174,7 +174,7 @@ export default function BillingSection() {
               ['Access until', formatDate(cancelsAt)],
             ] as const)
           : ([
-              ['Next renewal', quote.nextRenewalAt ? formatDate(quote.nextRenewalAt) : '—'],
+              ['Next renewal', quote.nextRenewalAt ? formatDate(quote.nextRenewalAt) : '-'],
             ] as const)),
       ]
     : []

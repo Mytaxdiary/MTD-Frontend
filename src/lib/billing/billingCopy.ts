@@ -21,7 +21,7 @@ export interface PaywallCopy {
   secondaryHref: string
 }
 
-/** Stable, human copy for the agent paywall — keep in sync with marketing pricing FAQs. */
+/** Stable, human copy for the agent paywall - keep in sync with marketing pricing FAQs. */
 export function getPaywallCopy(code: BillingGateCode | null): PaywallCopy {
   if (code === 'TRIAL_DOMAIN_USED') {
     return {

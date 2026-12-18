@@ -166,7 +166,7 @@ export default function ConnectedAccountsCard() {
   // const microsoft = data?.providers.find((p) => p.provider === 'microsoft')
 
   async function unlink(provider: ProviderKey) {
-    // Microsoft unlink paused with the UI — Google only for now
+    // Microsoft unlink paused with the UI - Google only for now
     if (provider !== 'google') return
     if (!data?.canUnlinkGoogle) return
     const ok = window.confirm('Unlink Google from this account?')
@@ -249,7 +249,7 @@ export default function ConnectedAccountsCard() {
               onUnlink={() => void unlink('google')}
             />
 
-            {/* Microsoft paused (Farhan): no MyTaxDiary Microsoft/Entra account yet — re-enable later
+            {/* Microsoft paused (Farhan): no MyTaxDiary Microsoft/Entra account yet - re-enable later
             <div style={{ margin: '18px 0', borderTop: `1px solid ${B.border}` }} />
             <ProviderRow
               label="Microsoft"

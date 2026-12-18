@@ -22,7 +22,7 @@ import {
 const SIDEBAR_WIDTH = 244
 
 /**
- * Faint circuit-trace motif behind the nav. Purely decorative — sits at low
+ * Faint circuit-trace motif behind the nav. Purely decorative - sits at low
  * opacity so nav text keeps its contrast ratio.
  */
 const CircuitBackdrop = () => (
@@ -87,8 +87,8 @@ interface NavItemProps {
   onClick: () => void
 }
 
-// WCAG 4.1.2 — a real <button> keeps the item keyboard reachable (Tab + Enter/Space).
-// WCAG 1.4.3 — inactive label rgba(226,232,240,0.78) on #0A1120 → ~9:1; active #fff → ~15:1.
+// WCAG 4.1.2 - a real <button> keeps the item keyboard reachable (Tab + Enter/Space).
+// WCAG 1.4.3 - inactive label rgba(226,232,240,0.78) on #0A1120 → ~9:1; active #fff → ~15:1.
 const NavItem = ({ label, active, icon, count = 0, onClick }: NavItemProps) => (
   <button
     type="button"
@@ -211,12 +211,12 @@ export default function AppSidebar({ overdueCount = 2 }: { overdueCount?: number
           minHeight: 0,
         }}
       >
-        {/* Brand — official My Tax Diary lockup */}
+        {/* Brand - official My Tax Diary lockup */}
         <div style={{ padding: '16px 14px 14px' }}>
           <BrandLogo width={216} priority />
         </div>
 
-        {/* Nav groups — scrollable on short viewports; scrollbar hidden (dark sidebar). */}
+        {/* Nav groups - scrollable on short viewports; scrollbar hidden (dark sidebar). */}
         <div className="app-sidebar-nav" style={{ padding: '4px 12px', flex: 1, minHeight: 0, overflowY: 'auto' }}>
           <div role="group" aria-label="Main">
             <SectionLabel>MAIN</SectionLabel>

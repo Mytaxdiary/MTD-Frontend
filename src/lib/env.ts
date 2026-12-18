@@ -3,7 +3,7 @@
  *
  * IMPORTANT: Next.js only inlines NEXT_PUBLIC_ vars at build time when accessed
  * as static string literals (process.env.NEXT_PUBLIC_FOO).
- * Dynamic access like process.env[key] does NOT work client-side — always use
+ * Dynamic access like process.env[key] does NOT work client-side - always use
  * direct property references below.
  */
 

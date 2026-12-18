@@ -63,7 +63,7 @@ function collectScreens(): FraudPreventionClientPayload['screens'] {
   ]
 }
 
-/** HMRC rejects window larger than screen — clamp before send. */
+/** HMRC rejects window larger than screen - clamp before send. */
 export function clampWindowToScreens(
   windowWidth: number,
   windowHeight: number,
@@ -118,7 +118,7 @@ export async function fetchClientPublicIp(): Promise<string | undefined> {
       return data.ip
     }
   } catch {
-    // offline or blocked — IP optional; other headers still required
+    // offline or blocked - IP optional; other headers still required
   }
   return undefined
 }
@@ -141,7 +141,7 @@ export function collectFraudPreventionPayload(): FraudPreventionClientPayload {
 
 /**
  * Same as collectFraudPreventionPayload but enriches with public IP when available.
- * Does not set publicPort — browsers cannot read the real client TCP source port.
+ * Does not set publicPort - browsers cannot read the real client TCP source port.
  * Nest/nginx capture Gov-Client-Public-Port from X-Client-Source-Port / socket.
  */
 export async function collectFraudPreventionPayloadAsync(): Promise<FraudPreventionClientPayload> {

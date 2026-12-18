@@ -293,7 +293,7 @@ export default function OutreachSuppressionsPage() {
                         }}
                       />
                     ) : (
-                      s.notes || '—'
+                      s.notes || '-'
                     )}
                   </td>
                   <td style={{ padding: '10px 12px' }}>
