@@ -64,12 +64,18 @@ export interface CreateClientPayload {
   utr?: string
   agentType?: string
   personalMessage?: string
+  /** When false, save client only — send HMRC invite later via Resend. Default true. */
+  sendHmrcInvitation?: boolean
 }
 
 export interface CreateClientResult {
   client: ClientRecord
   invitationSent: boolean
   warning?: string
+  /** True when agent chose to save without sending an HMRC invitation. */
+  invitationDeferred?: boolean
+  /** True when an existing HMRC relationship was linked (no new invite). */
+  relationshipLinked?: boolean
 }
 
 export interface PortalCustomerRecord {

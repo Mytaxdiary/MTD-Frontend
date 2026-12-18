@@ -144,8 +144,12 @@ export default function AddClient({ navigate = () => {} }: { navigate?: (route: 
   )
   const [agentType, setAgentType] = useState('main')
   const [showAdvanced, setShowAdvanced] = useState(false)
+  /** When true, save client only — HMRC invite sent later via Resend. */
+  const [deferHmrcInvite, setDeferHmrcInvite] = useState(false)
   const [sent, setSent] = useState(false)
   const [invitationSent, setInvitationSent] = useState(true)
+  const [invitationDeferred, setInvitationDeferred] = useState(false)
+  const [relationshipLinked, setRelationshipLinked] = useState(false)
   const [sentWarning, setSentWarning] = useState<string | null>(null)
   const [sentClient, setSentClient] = useState<ClientRecord | null>(null)
   const [mode, setMode] = useState('single')
@@ -203,9 +207,12 @@ export default function AddClient({ navigate = () => {} }: { navigate?: (route: 
         utr: utrClean || undefined,
         agentType,
         personalMessage: personalMsg,
+        sendHmrcInvitation: !deferHmrcInvite,
       })
       setSentClient(result.client)
       setInvitationSent(result.invitationSent)
+      setInvitationDeferred(!!result.invitationDeferred)
+      setRelationshipLinked(!!result.relationshipLinked)
       setSentWarning(result.warning ?? null)
       setSent(true)
     } catch (err: unknown) {
@@ -229,7 +236,9 @@ export default function AddClient({ navigate = () => {} }: { navigate?: (route: 
         personalMessage: personalMsg.replace(/\{name\}/g, client.name),
       })
       loadPending()
-      if (!result.invitationSent && result.warning) {
+      if (result.relationshipLinked) {
+        setResendQueueError(null)
+      } else if (!result.invitationSent && result.warning) {
         setResendPanelError(`${client.name}: ${result.warning}`)
       }
     } catch (err: unknown) {
@@ -242,6 +251,9 @@ export default function AddClient({ navigate = () => {} }: { navigate?: (route: 
   function resetForm() {
     setSent(false)
     setInvitationSent(true)
+    setInvitationDeferred(false)
+    setRelationshipLinked(false)
+    setDeferHmrcInvite(false)
     setSentWarning(null)
     setSentClient(null)
     setNino('')
@@ -492,40 +504,74 @@ export default function AddClient({ navigate = () => {} }: { navigate?: (route: 
                   )}
                 </div>
 
-                {/* Personal message */}
-                <div style={{ marginBottom: 20 }}>
-                  <label
-                    style={{
-                      fontSize: 13,
-                      fontWeight: 600,
-                      color: B.muted,
-                      display: 'block',
-                      marginBottom: 6,
-                    }}
-                  >
-                    Personal message to client
-                  </label>
-                  <textarea
-                    value={personalMsg}
-                    onChange={(e) => setPersonalMsg(e.target.value)}
-                    rows={4}
-                    style={{
-                      width: '100%',
-                      padding: '10px 14px',
-                      borderRadius: 8,
-                      border: `1px solid ${B.borderStrong}`,
-                      fontSize: 12,
-                      lineHeight: 1.6,
-                      outline: 'none',
-                      resize: 'vertical',
-                      fontFamily: 'inherit',
-                    }}
+                {/* Defer HMRC invitation */}
+                <label
+                  style={{
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    gap: 10,
+                    marginBottom: 20,
+                    padding: '12px 14px',
+                    background: B.surface,
+                    borderRadius: 8,
+                    border: `1px solid ${B.borderLight}`,
+                    cursor: 'pointer',
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={deferHmrcInvite}
+                    onChange={(e) => setDeferHmrcInvite(e.target.checked)}
+                    style={{ marginTop: 2, accentColor: B.primary }}
                   />
-                  <div style={{ fontSize: 10, color: B.light, marginTop: 3 }}>
-                    Sent alongside the HMRC invitation. Use {'{name}'} and it will be replaced with
-                    the client&apos;s name.
+                  <span>
+                    <span style={{ fontSize: 13, fontWeight: 600, color: B.text, display: 'block' }}>
+                      Save without sending HMRC invite
+                    </span>
+                    <span style={{ fontSize: 11, color: B.muted, lineHeight: 1.5, display: 'block', marginTop: 2 }}>
+                      Use for existing clients already authorised with you at HMRC (we check and link
+                      them), or to add now and invite later via Resend. We always check for an existing
+                      HMRC link first — even if this box is unchecked.
+                    </span>
+                  </span>
+                </label>
+
+                {/* Personal message */}
+                {!deferHmrcInvite && (
+                  <div style={{ marginBottom: 20 }}>
+                    <label
+                      style={{
+                        fontSize: 13,
+                        fontWeight: 600,
+                        color: B.muted,
+                        display: 'block',
+                        marginBottom: 6,
+                      }}
+                    >
+                      Personal message to client
+                    </label>
+                    <textarea
+                      value={personalMsg}
+                      onChange={(e) => setPersonalMsg(e.target.value)}
+                      rows={4}
+                      style={{
+                        width: '100%',
+                        padding: '10px 14px',
+                        borderRadius: 8,
+                        border: `1px solid ${B.borderStrong}`,
+                        fontSize: 12,
+                        lineHeight: 1.6,
+                        outline: 'none',
+                        resize: 'vertical',
+                        fontFamily: 'inherit',
+                      }}
+                    />
+                    <div style={{ fontSize: 10, color: B.light, marginTop: 3 }}>
+                      Sent alongside the HMRC invitation. Use {'{name}'} and it will be replaced with
+                      the client&apos;s name.
+                    </div>
                   </div>
-                </div>
+                )}
 
                 {/* Advanced options */}
                 <div style={{ marginBottom: 20 }}>
@@ -696,7 +742,13 @@ export default function AddClient({ navigate = () => {} }: { navigate?: (route: 
                       opacity: submitting ? 0.7 : 1,
                     }}
                   >
-                    {submitting ? 'Sending invitation...' : 'Send HMRC invitation'}
+                    {submitting
+                      ? deferHmrcInvite
+                        ? 'Saving...'
+                        : 'Sending invitation...'
+                      : deferHmrcInvite
+                        ? 'Add client'
+                        : 'Send HMRC invitation'}
                   </button>
                 </div>
               </div>
@@ -717,23 +769,43 @@ export default function AddClient({ navigate = () => {} }: { navigate?: (route: 
                     width: 56,
                     height: 56,
                     borderRadius: 28,
-                    background: invitationSent ? B.greenBg : B.amberBg,
+                    background: invitationSent || relationshipLinked ? B.greenBg : B.amberBg,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     margin: '0 auto 16px',
                     fontSize: 24,
-                    border: invitationSent ? '2px solid #A7F3D0' : '1px solid #FDE68A',
+                    border:
+                      invitationSent || relationshipLinked
+                        ? '2px solid #A7F3D0'
+                        : '1px solid #FDE68A',
                   }}
                 >
-                  {invitationSent ? '✓' : '!'}
+                  {invitationSent || relationshipLinked ? '✓' : '!'}
                 </div>
                 <div style={{ fontSize: 18, fontWeight: 700, marginBottom: 8 }}>
-                  {invitationSent
-                    ? `Invitation sent to ${sentClient.name}`
-                    : `Client saved (invitation not sent)`}
+                  {relationshipLinked
+                    ? `${sentClient.name} linked — already authorised`
+                    : invitationSent
+                      ? `Invitation sent to ${sentClient.name}`
+                      : invitationDeferred
+                        ? `${sentClient.name} added — invite later`
+                        : `Client saved (invitation not sent)`}
                 </div>
-                {invitationSent ? (
+                {relationshipLinked ? (
+                  <div
+                    style={{
+                      fontSize: 13,
+                      color: B.muted,
+                      lineHeight: 1.6,
+                      maxWidth: 420,
+                      margin: '0 auto',
+                    }}
+                  >
+                    HMRC already has an active agent relationship for this client. They are marked
+                    authorised — open their profile to load businesses, obligations, and accounts.
+                  </div>
+                ) : invitationSent ? (
                   <>
                     <div
                       style={{
@@ -780,15 +852,28 @@ export default function AddClient({ navigate = () => {} }: { navigate?: (route: 
                       textAlign: 'left',
                     }}
                   >
-                    <strong>{sentClient.name}</strong> was added to your client list, but the HMRC
-                    invitation could not be sent.
-                    {sentWarning && (
-                      <p style={{ margin: '10px 0 0', fontWeight: 400 }}>{sentWarning}</p>
+                    {invitationDeferred ? (
+                      <>
+                        <strong>{sentClient.name}</strong> is on your client list. No active HMRC
+                        relationship was found and no invitation was sent.
+                        <p style={{ margin: '10px 0 0', fontSize: 12, color: B.amberText }}>
+                          HMRC data will not load until you send the invite (Resend) and they accept —
+                          or until HMRC shows an active relationship for this NINO and postcode.
+                        </p>
+                      </>
+                    ) : (
+                      <>
+                        <strong>{sentClient.name}</strong> was added to your client list, but the HMRC
+                        invitation could not be sent.
+                        {sentWarning && (
+                          <p style={{ margin: '10px 0 0', fontWeight: 400 }}>{sentWarning}</p>
+                        )}
+                        <p style={{ margin: '10px 0 0', fontSize: 12, color: B.amberText }}>
+                          No email was sent to the client. Fix the issue above, then use Resend on the
+                          pending invitations panel.
+                        </p>
+                      </>
                     )}
-                    <p style={{ margin: '10px 0 0', fontSize: 12, color: B.amberText }}>
-                      No email was sent to the client. Fix the issue above, then use Resend on the
-                      pending invitations panel.
-                    </p>
                   </div>
                 )}
                 <button

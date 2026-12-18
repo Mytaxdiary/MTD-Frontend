@@ -71,30 +71,33 @@ function buildRows(
   status: HmrcStatus | null,
   fraudTested: boolean,
   fraudValid: boolean | null,
-  fraudHasWarnings?: boolean
+  fraudHasWarnings?: boolean,
+  showFraudTestRow = true,
 ): [string, string][] {
   const fraudLabel = status?.connected
     ? fraudHeadersLabel(fraudTested, fraudValid, fraudHasWarnings)
     : '-'
 
-  if (!status?.connected) {
-    return [
-      ['Gateway ID', 'Not connected'],
-      ['Token status', 'Inactive'],
-      ['Token expires', '-'],
-      ['Refresh expires', '-'],
-      ['Connected since', '-'],
-      ['Fraud headers', fraudLabel],
-    ]
+  const rows: [string, string][] = !status?.connected
+    ? [
+        ['Gateway ID', 'Not connected'],
+        ['Token status', 'Inactive'],
+        ['Token expires', '-'],
+        ['Refresh expires', '-'],
+        ['Connected since', '-'],
+      ]
+    : [
+        ['Gateway ID', '-'],
+        ['Token status', tokenStatusLabel(status)],
+        ['Token expires', fmt(status.accessTokenExpiresAt)],
+        ['Refresh expires', fmtDate(status.refreshTokenExpiresAt)],
+        ['Connected since', fmtDate(status.connectedAt)],
+      ]
+
+  if (showFraudTestRow) {
+    rows.push(['Fraud headers', fraudLabel])
   }
-  return [
-    ['Gateway ID', '-'],
-    ['Token status', tokenStatusLabel(status)],
-    ['Token expires', fmt(status.accessTokenExpiresAt)],
-    ['Refresh expires', fmtDate(status.refreshTokenExpiresAt)],
-    ['Connected since', fmtDate(status.connectedAt)],
-    ['Fraud headers', fraudLabel],
-  ]
+  return rows
 }
 
 export default function HmrcSection() {
@@ -139,7 +142,7 @@ export default function HmrcSection() {
   }, [arnEditing])
 
   const connected = hmrcStatus?.connected ?? false
-  const rows = buildRows(hmrcStatus, fraudTested, fraudValid, fraudHasWarnings)
+  const rows = buildRows(hmrcStatus, fraudTested, fraudValid, fraudHasWarnings, sandboxUi)
 
   async function handleSaveArn() {
     const trimmed = arnInput.trim()
@@ -638,7 +641,7 @@ export default function HmrcSection() {
                     HMRC access token refreshed successfully.
                   </div>
                 )}
-                {fraudError && (
+                {sandboxUi && fraudError && (
                   <div
                     style={{
                       marginTop: 12,
@@ -653,7 +656,7 @@ export default function HmrcSection() {
                     {fraudError}
                   </div>
                 )}
-                {fraudDetail && !fraudError && (
+                {sandboxUi && fraudDetail && !fraudError && (
                   <div
                     style={{
                       marginTop: 12,
@@ -693,28 +696,32 @@ export default function HmrcSection() {
                       >
                         {refreshing ? 'Refreshing...' : 'Refresh token'}
                       </button>
-                      <button
-                        style={{
-                          ...outlineBtn,
-                          cursor: fraudTesting ? 'not-allowed' : 'pointer',
-                          opacity: fraudTesting ? 0.7 : 1,
-                        }}
-                        onClick={handleTestFraudHeaders}
-                        disabled={fraudTesting || fraudFeedbackTesting}
-                      >
-                        {fraudTesting ? 'Testing...' : 'Test fraud headers'}
-                      </button>
-                      <button
-                        style={{
-                          ...outlineBtn,
-                          cursor: fraudFeedbackTesting ? 'not-allowed' : 'pointer',
-                          opacity: fraudFeedbackTesting ? 0.7 : 1,
-                        }}
-                        onClick={handleCheckObligationsFeedback}
-                        disabled={fraudTesting || fraudFeedbackTesting}
-                      >
-                        {fraudFeedbackTesting ? 'Checking...' : 'Obligations feedback'}
-                      </button>
+                      {sandboxUi && (
+                        <>
+                          <button
+                            style={{
+                              ...outlineBtn,
+                              cursor: fraudTesting ? 'not-allowed' : 'pointer',
+                              opacity: fraudTesting ? 0.7 : 1,
+                            }}
+                            onClick={handleTestFraudHeaders}
+                            disabled={fraudTesting || fraudFeedbackTesting}
+                          >
+                            {fraudTesting ? 'Testing...' : 'Test fraud headers'}
+                          </button>
+                          <button
+                            style={{
+                              ...outlineBtn,
+                              cursor: fraudFeedbackTesting ? 'not-allowed' : 'pointer',
+                              opacity: fraudFeedbackTesting ? 0.7 : 1,
+                            }}
+                            onClick={handleCheckObligationsFeedback}
+                            disabled={fraudTesting || fraudFeedbackTesting}
+                          >
+                            {fraudFeedbackTesting ? 'Checking...' : 'Obligations feedback'}
+                          </button>
+                        </>
+                      )}
                       <button
                         style={{
                           padding: '9px 18px',
