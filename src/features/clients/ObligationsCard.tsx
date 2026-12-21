@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import B from '@/styles/theme'
 import { Card, CardHeader } from '@/components/ui/card'
 import { currentUkTaxYear, taxYearDateRange } from '@/lib/hmrc/taxYear'
-import { fmtUkPeriodRange, fmtUkShortDate, ukQuarterFromPeriodStart } from '@/lib/hmrc/quarterLabel'
+import { fmtUkPeriodRange, fmtUkShortDate, ukQuarterFromPeriodEnd } from '@/lib/hmrc/quarterLabel'
 import {
   clientsService,
   type BusinessListItem,
@@ -39,9 +39,7 @@ function businessLabel(b: BusinessListItem): string {
 }
 
 function ObligationTimeline({ details }: { details: ObligationDetail[] }) {
-  const sorted = [...details].sort(
-    (a, b) => new Date(a.periodStartDate).getTime() - new Date(b.periodStartDate).getTime()
-  )
+  const sorted = [...details].sort((a, b) => a.periodEndDate.localeCompare(b.periodEndDate))
 
   if (sorted.length === 0) {
     return (
@@ -55,7 +53,7 @@ function ObligationTimeline({ details }: { details: ObligationDetail[] }) {
     <>
       {sorted.map((ob, i) => {
         const fulfilled = ob.status.toLowerCase() === 'fulfilled'
-        const quarter = ukQuarterFromPeriodStart(ob.periodStartDate)
+        const quarter = ukQuarterFromPeriodEnd(ob.periodEndDate)
         const period = fmtUkPeriodRange(ob.periodStartDate, ob.periodEndDate)
 
         return (

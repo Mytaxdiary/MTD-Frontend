@@ -34,7 +34,7 @@ export default function FirmDetailsBanner() {
     >
       <div style={{ fontSize: 13, lineHeight: 1.45, maxWidth: 640 }}>
         <strong style={{ fontWeight: 700 }}>Complete your firm details.</strong>{' '}
-        Add your real practice name, phone, and address so chase emails and client
+        Add your actual firm name, phone, and address so chase emails and client
         communications look professional.
       </div>
       <Link

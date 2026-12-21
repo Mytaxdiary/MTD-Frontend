@@ -155,9 +155,9 @@ export default function FirmDetailsSection() {
                   lineHeight: 1.45,
                 }}
               >
-                Fill in firm name, contact, phone, address, and postcode to clear the warning
-                banner. If you signed up with Google, replace the temporary firm name with your
-                real practice name.
+                Fill in your actual firm name, contact, phone, address, and postcode to clear the
+                warning banner. If you signed up with Google, replace the temporary name with your
+                actual firm name.
               </div>
             )}
             <div

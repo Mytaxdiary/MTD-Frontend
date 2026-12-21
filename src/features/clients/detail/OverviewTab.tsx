@@ -457,66 +457,119 @@ function CumulativeFiguresCard({ client }: { client: ClientRecord | null }) {
                 HMRC Business Income Source Summary when available.
               </div>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-                {data.periods.map((p, i) => (
+              <div style={{ overflowX: 'auto' }}>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'minmax(180px, 1fr) 110px 110px 110px',
+                    columnGap: 12,
+                    minWidth: 520,
+                  }}
+                >
                   <div
-                    key={`${p.businessId}-${p.periodId ?? i}`}
                     style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      padding: '10px 0',
-                      borderBottom:
-                        i < data.periods.length - 1 ? `1px solid ${B.borderLight}` : 'none',
-                      gap: 12,
+                      fontSize: 11,
+                      fontWeight: 600,
+                      color: B.muted,
+                      padding: '0 0 8px',
+                      borderBottom: `1px solid ${B.borderLight}`,
                     }}
                   >
-                    <div>
-                      <div style={{ fontSize: 13, fontWeight: 700, color: B.text }}>
-                        {p.label}
-                        {p.tradingName ? (
-                          <span style={{ fontWeight: 500, color: B.muted, marginLeft: 8 }}>
-                            {p.tradingName}
-                          </span>
-                        ) : null}
-                      </div>
-                      <div style={{ fontSize: 11, color: B.light, marginTop: 2 }}>
-                        {[
-                          p.typeOfBusiness.replace(/-/g, ' '),
-                          p.cumulative
-                            ? 'Cumulative submission'
-                            : [fmtShort(p.periodStartDate), fmtShort(p.periodEndDate)]
-                                .filter(Boolean)
-                                .join(' – '),
-                        ]
-                          .filter(Boolean)
-                          .join(' · ')}
-                      </div>
-                    </div>
+                    Business
+                  </div>
+                  {(['Income', 'Expenses', 'Net'] as const).map((label) => (
                     <div
+                      key={label}
                       style={{
-                        display: 'flex',
-                        gap: 16,
-                        fontSize: 12,
-                        fontVariantNumeric: 'tabular-nums',
-                        flexShrink: 0,
+                        fontSize: 11,
+                        fontWeight: 600,
+                        color: B.muted,
+                        textAlign: 'right',
+                        padding: '0 0 8px',
+                        borderBottom: `1px solid ${B.borderLight}`,
                       }}
                     >
-                      <span style={{ color: B.muted }}>
-                        Inc <b style={{ color: B.text }}>{fmtGbp(p.income)}</b>
-                      </span>
-                      <span style={{ color: B.muted }}>
-                        Exp <b style={{ color: B.text }}>{fmtGbp(p.expenses)}</b>
-                      </span>
-                      <span style={{ color: B.muted }}>
-                        Net{' '}
-                        <b style={{ color: p.net < 0 ? B.redText : B.text }}>
-                          {p.net < 0 ? `-${fmtGbp(Math.abs(p.net))}` : fmtGbp(p.net)}
-                        </b>
-                      </span>
+                      {label}
                     </div>
-                  </div>
-                ))}
+                  ))}
+                  {data.periods.map((p, i) => (
+                    <div
+                      key={`${p.businessId}-${p.periodId ?? i}`}
+                      style={{ display: 'contents' }}
+                    >
+                      <div
+                        style={{
+                          padding: '10px 0',
+                          borderBottom:
+                            i < data.periods.length - 1 ? `1px solid ${B.borderLight}` : 'none',
+                        }}
+                      >
+                        <div style={{ fontSize: 13, fontWeight: 700, color: B.text }}>
+                          {p.label}
+                          {p.tradingName ? (
+                            <span style={{ fontWeight: 500, color: B.muted, marginLeft: 8 }}>
+                              {p.tradingName}
+                            </span>
+                          ) : null}
+                        </div>
+                        <div style={{ fontSize: 11, color: B.light, marginTop: 2 }}>
+                          {[
+                            p.typeOfBusiness.replace(/-/g, ' '),
+                            p.cumulative
+                              ? 'Cumulative submission'
+                              : [fmtShort(p.periodStartDate), fmtShort(p.periodEndDate)]
+                                  .filter(Boolean)
+                                  .join(' – '),
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </div>
+                      </div>
+                      <div
+                        style={{
+                          padding: '10px 0',
+                          fontSize: 12,
+                          fontWeight: 700,
+                          color: B.text,
+                          textAlign: 'right',
+                          fontVariantNumeric: 'tabular-nums',
+                          borderBottom:
+                            i < data.periods.length - 1 ? `1px solid ${B.borderLight}` : 'none',
+                        }}
+                      >
+                        {fmtGbp(p.income)}
+                      </div>
+                      <div
+                        style={{
+                          padding: '10px 0',
+                          fontSize: 12,
+                          fontWeight: 700,
+                          color: B.text,
+                          textAlign: 'right',
+                          fontVariantNumeric: 'tabular-nums',
+                          borderBottom:
+                            i < data.periods.length - 1 ? `1px solid ${B.borderLight}` : 'none',
+                        }}
+                      >
+                        {fmtGbp(p.expenses)}
+                      </div>
+                      <div
+                        style={{
+                          padding: '10px 0',
+                          fontSize: 12,
+                          fontWeight: 700,
+                          color: p.net < 0 ? B.redText : B.text,
+                          textAlign: 'right',
+                          fontVariantNumeric: 'tabular-nums',
+                          borderBottom:
+                            i < data.periods.length - 1 ? `1px solid ${B.borderLight}` : 'none',
+                        }}
+                      >
+                        {p.net < 0 ? `-${fmtGbp(Math.abs(p.net))}` : fmtGbp(p.net)}
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
           </>

@@ -22,6 +22,34 @@ export function fmtUkPeriodRange(start: string, end: string): string {
   return `${part(s, true)} – ${part(e, true)}`
 }
 
+/** Parse YYYY-MM-DD as a calendar date so UTC midnight does not shift the day. */
+function parseIsoCalendarDate(iso: string): { year: number; month: number; day: number } | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso.trim())
+  if (!match) return null
+  return {
+    year: Number(match[1]),
+    month: Number(match[2]),
+    day: Number(match[3]),
+  }
+}
+
+/**
+ * UK MTD quarter from obligation period end.
+ * Cumulative periods all start on 6 Apr, so the end date is the reliable label:
+ * Q1 ends 5 Jul (or 30 Jun), Q2 5 Oct (30 Sep), Q3 5 Jan (31 Dec), Q4 5 Apr (31 Mar).
+ */
+export function ukQuarterFromPeriodEnd(periodEndDate: string): string {
+  const parsed = parseIsoCalendarDate(periodEndDate)
+  if (!parsed) return 'Q?'
+
+  const { month } = parsed
+  if (month === 6 || month === 7) return 'Q1'
+  if (month === 9 || month === 10) return 'Q2'
+  if (month === 12 || month === 1) return 'Q3'
+  if (month === 3 || month === 4) return 'Q4'
+  return 'Q?'
+}
+
 /** UK MTD quarter label from obligation period start (6 Apr–5 Jul = Q1, etc.) */
 export function ukQuarterFromPeriodStart(periodStartDate: string): string {
   const d = new Date(periodStartDate)

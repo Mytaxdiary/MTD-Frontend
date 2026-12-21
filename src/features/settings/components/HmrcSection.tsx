@@ -15,19 +15,6 @@ function fraudHeadersLabel(tested: boolean, valid: boolean | null, hasWarnings?:
   return 'Tested'
 }
 
-const API_SUBSCRIPTIONS_ALL: Array<{ api: string; s: string; sandboxOnly?: boolean }> = [
-  { api: 'SA Individual Details v2.0', s: 'live' },
-  { api: 'Business Details v2.0', s: 'live' },
-  { api: 'Agent Authorisation v1.0', s: 'live' },
-  { api: 'Obligations v3.0', s: 'live' },
-  { api: 'Self-Employment Business v4.0', s: 'live' },
-  { api: 'Property Business v6.0', s: 'live' },
-  { api: 'SA Test Support v1.0 (sandbox)', s: 'live', sandboxOnly: true },
-  { api: 'BISS v3.0', s: 'live' },
-  { api: 'SA Accounts v4.0', s: 'live' },
-  { api: 'Individual Calculations v8.0', s: 'pending' },
-]
-
 const outlineBtn: React.CSSProperties = {
   padding: '9px 18px',
   borderRadius: 8,
@@ -102,7 +89,6 @@ function buildRows(
 
 export default function HmrcSection() {
   const sandboxUi = isHmrcSandboxUiEnabled()
-  const apiSubscriptions = API_SUBSCRIPTIONS_ALL.filter((a) => sandboxUi || !a.sandboxOnly)
   const [hmrcStatus, setHmrcStatus] = useState<HmrcStatus | null>(null)
   const [loading, setLoading] = useState(true)
   const [connecting, setConnecting] = useState(false)
@@ -760,39 +746,6 @@ export default function HmrcSection() {
                 </div>
               </>
             )}
-          </div>
-        </Card>
-
-        <Card>
-          <CardHead titleSize={16} padding="16px 20px" title="API subscriptions" />
-          <div style={{ padding: '8px 20px 14px' }}>
-            {apiSubscriptions.map((a, i) => (
-              <div
-                key={a.api}
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  padding: '7px 0',
-                  borderBottom:
-                    i < apiSubscriptions.length - 1 ? `1px solid ${B.borderLight}` : 'none',
-                }}
-              >
-                <span style={{ fontSize: 13, fontFamily: 'monospace' }}>{a.api}</span>
-                <span
-                  style={{
-                    fontSize: 11,
-                    fontWeight: 600,
-                    padding: '3px 9px',
-                    borderRadius: 10,
-                    background: a.s === 'live' ? B.greenBg : B.amberBg,
-                    color: a.s === 'live' ? B.greenText : B.amberText,
-                  }}
-                >
-                  {a.s === 'live' ? 'Production' : 'Pending'}
-                </span>
-              </div>
-            ))}
           </div>
         </Card>
       </div>

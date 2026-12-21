@@ -15,7 +15,6 @@ import {
   SendIcon,
   PlusCircleIcon,
   SettingsIcon,
-  LinkIcon,
   SignOutIcon,
 } from '@/components/ui/icons'
 
@@ -176,7 +175,7 @@ export default function AppSidebar({ overdueCount = 2 }: { overdueCount?: number
   const pathname = usePathname()
   const { logout } = useAuth()
   const { user, loading } = useCurrentUser()
-  const { canAddClients, canChase, canViewSettings } = usePermissions()
+  const { canAddClients, canChase } = usePermissions()
 
   const active = PATH_ACTIVE_MAP[pathname] ?? 'dashboard'
   const go = (key: string) => router.push(ROUTE_PATHS[key] ?? `/${key}`)
@@ -267,13 +266,6 @@ export default function AppSidebar({ overdueCount = 2 }: { overdueCount?: number
               icon={<SettingsIcon />}
               onClick={() => go('settings')}
             />
-            {canViewSettings && (
-              <NavItem
-                label="HMRC connection"
-                icon={<LinkIcon />}
-                onClick={() => router.push('/settings?section=hmrc')}
-              />
-            )}
           </div>
         </div>
 
