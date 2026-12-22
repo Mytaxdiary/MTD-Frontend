@@ -5,6 +5,7 @@ import axiosClient from '@/lib/api/axiosClient'
 import { useAssignableStaff } from '@/features/clients/useAssignableStaff'
 import AssigneeSelect from '@/features/clients/AssigneeSelect'
 import { usePermissions } from '@/hooks/usePermissions'
+import ChaseModeSelect from '@/features/clients/ChaseModeSelect'
 
 function clientInitials(name: string): string {
   return name
@@ -37,6 +38,7 @@ interface Props {
   previewLoading: boolean
   setPreviewLoading: (v: boolean) => void
   onAssigned?: (assignedToUserId: string | null) => void
+  onChaseModeChanged?: (chaseMode: 'auto' | 'manual') => void
 }
 
 export default function ClientDetailHeader({
@@ -50,6 +52,7 @@ export default function ClientDetailHeader({
   previewLoading,
   setPreviewLoading,
   onAssigned,
+  onChaseModeChanged,
 }: Props) {
   const { isOwner, isStaff, people } = useAssignableStaff()
   const { canChase, canViewLiabilities, canViewNotes } = usePermissions()
@@ -212,6 +215,13 @@ export default function ClientDetailHeader({
                 >
                   Assigned to you
                 </span>
+              )}
+              {canChase && client && (
+                <ChaseModeSelect
+                  clientId={client.id}
+                  chaseMode={client.chaseMode}
+                  onChanged={(mode) => onChaseModeChanged?.(mode)}
+                />
               )}
             </div>}
           </div>

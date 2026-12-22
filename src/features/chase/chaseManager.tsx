@@ -17,6 +17,8 @@ import { usePermissions } from '@/hooks/usePermissions'
 import InfoTooltip from '@/components/ui/InfoTooltip'
 import Tooltip from '@/components/ui/Tooltip'
 import { emailConnectionService } from '@/services/email-connection.service'
+import tenantsService from '@/services/tenants.service'
+import ChaseModeSelect, { normalizeChaseMode } from '@/features/clients/ChaseModeSelect'
 import B from '@/styles/theme'
 
 /** Shared card chrome so every panel on this screen reads at the same weight. */
@@ -109,6 +111,8 @@ export default function ChaseManager({
   const [preselectNote, setPreselectNote] = useState<string | null>(null)
   const [typeFilter, setTypeFilter] = useState('all')
   const [emailConnected, setEmailConnected] = useState<boolean | null>(null)
+  const [autoChaseEnabled, setAutoChaseEnabled] = useState<boolean | null>(null)
+  const [chaseSettingsError, setChaseSettingsError] = useState<string | null>(null)
 
   /* ── template state ── */
   const [templates, setTemplates] = useState<ChaseTemplateRecord[]>([])
@@ -134,6 +138,20 @@ export default function ChaseManager({
       })
       .catch(() => {
         if (!cancelled) setEmailConnected(false)
+      })
+    tenantsService
+      .getChaseSettings()
+      .then((settings) => {
+        if (!cancelled) {
+          setAutoChaseEnabled(settings.autoChaseEnabled === true)
+          setChaseSettingsError(null)
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setAutoChaseEnabled(null)
+          setChaseSettingsError('Could not load firm auto chase settings.')
+        }
       })
     return () => {
       cancelled = true
@@ -287,6 +305,12 @@ export default function ChaseManager({
 
   const openClientDetail = (id: string) => {
     router.push(`/clients/detail?id=${id}`)
+  }
+
+  const handleChaseModeChanged = (clientId: string, chaseMode: 'auto' | 'manual') => {
+    setChaseClients((prev) =>
+      prev.map((c) => (c.id === clientId ? { ...c, chaseMode } : c)),
+    )
   }
 
   const handleSend = async () => {
@@ -470,6 +494,44 @@ export default function ChaseManager({
                 ? clientsError
                 : `${totalClients} authorised client${totalClients === 1 ? '' : 's'}${user?.role === 'staff' ? ' assigned to you' : ''} (page ${page}/${totalPages}): ${overdueClients.length} overdue, ${upcomingClients.length} in chase window, ${notStartedClients.length} upcoming · ${chaseClients.length} open period row${chaseClients.length === 1 ? '' : 's'}`}
           </div>
+          {autoChaseEnabled === false && (
+            <div
+              style={{
+                marginTop: 10,
+                padding: '8px 12px',
+                borderRadius: 8,
+                background: B.amberBg,
+                border: '1px solid #FDE68A',
+                color: B.amberText,
+                fontSize: 13,
+                lineHeight: 1.45,
+                maxWidth: 720,
+              }}
+            >
+              Firm auto chase is off. Only manual send will go out from this screen.
+            </div>
+          )}
+          {autoChaseEnabled === true && (
+            <div
+              style={{
+                marginTop: 10,
+                padding: '8px 12px',
+                borderRadius: 8,
+                background: B.blueBg,
+                border: '1px solid #BAE6FD',
+                color: B.blueText,
+                fontSize: 13,
+                lineHeight: 1.45,
+                maxWidth: 720,
+              }}
+            >
+              Firm auto chase is on. Only clients set to Auto are chased automatically. You can still
+              send any client by hand.
+            </div>
+          )}
+          {chaseSettingsError && (
+            <div style={{ marginTop: 8, fontSize: 13, color: B.redText }}>{chaseSettingsError}</div>
+          )}
         </div>
         <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
           <input
@@ -736,6 +798,7 @@ export default function ChaseManager({
                   selected={selected}
                   onToggle={toggleSelect}
                   onOpenClient={openClientDetail}
+                  onChaseModeChanged={handleChaseModeChanged}
                 />
                 </div>
               )}
@@ -753,6 +816,7 @@ export default function ChaseManager({
                   selected={selected}
                   onToggle={toggleSelect}
                   onOpenClient={openClientDetail}
+                  onChaseModeChanged={handleChaseModeChanged}
                 />
               </div>
             )}
@@ -770,6 +834,7 @@ export default function ChaseManager({
                   selected={selected}
                   onToggle={toggleSelect}
                   onOpenClient={openClientDetail}
+                  onChaseModeChanged={handleChaseModeChanged}
                 />
               </div>
             )}
@@ -1317,6 +1382,7 @@ type ChaseClientRow = {
   chaseCount: number
   status: string
   workflowType: string
+  chaseMode?: 'auto' | 'manual'
 }
 
 function ClientTable({
@@ -1324,11 +1390,13 @@ function ClientTable({
   selected,
   onToggle,
   onOpenClient,
+  onChaseModeChanged,
 }: {
   clients: ChaseClientRow[]
   selected: Set<string>
   onToggle: (rowKey: string) => void
   onOpenClient: (id: string) => void
+  onChaseModeChanged: (clientId: string, chaseMode: 'auto' | 'manual') => void
 }) {
   return (
     <div style={CARD}>
@@ -1452,6 +1520,14 @@ function ClientTable({
               >
                 Email
               </span>
+              <ChaseModeSelect
+                clientId={c.id}
+                chaseMode={normalizeChaseMode(c.chaseMode)}
+                onChanged={(mode) => onChaseModeChanged(c.id, mode)}
+              />
+              {normalizeChaseMode(c.chaseMode) === 'manual' && (
+                <span style={{ fontSize: 12, color: B.muted }}>Send by hand</span>
+              )}
             </div>
           </div>
         </div>

@@ -8,6 +8,7 @@ import HmrcSection from './components/HmrcSection'
 import EmailSection from './components/EmailSection'
 import TeamSection from './components/TeamSection'
 import NotificationsSection from './components/NotificationsSection'
+import ChaseSettingsSection from './components/ChaseSettingsSection'
 import BillingSection from './components/BillingSection'
 import SandboxInvitationsSection from './components/SandboxInvitationsSection'
 import CustomerManagementSection from './components/CustomerManagementSection'
@@ -30,7 +31,7 @@ export default function Settings(_props: { navigate?: (route: string) => void })
       if (s.k === 'sandbox-invitations') return sandboxUi && perms.canAddClients
       if (s.k === 'team' || s.k === 'billing' || s.k === 'data-privacy') return perms.isOwner
       if (s.k === 'security') return true
-      if (s.k === 'email') return perms.canViewSettings || perms.canChase
+      if (s.k === 'email' || s.k === 'chase') return perms.canViewSettings || perms.canChase
       if (s.k === 'customers') return perms.canAddClients
       return perms.canViewSettings
     })
@@ -65,7 +66,9 @@ export default function Settings(_props: { navigate?: (route: string) => void })
     ? 'Manage your firm, HMRC connection, team, and preferences'
     : perms.canViewSettings
       ? 'Manage firm connection and preferences'
-      : 'Manage your security and email'
+      : perms.canChase
+        ? 'Manage your security, email, and chase settings'
+        : 'Manage your security and email'
 
   return (
     <div style={{ flex: 1, overflow: 'auto', display: 'flex', flexDirection: 'column' }}>
@@ -98,6 +101,9 @@ export default function Settings(_props: { navigate?: (route: string) => void })
               )}
               {section === 'team' && perms.isOwner && <TeamSection />}
               {section === 'notifications' && perms.canViewSettings && <NotificationsSection />}
+              {section === 'chase' && (perms.canViewSettings || perms.canChase) && (
+                <ChaseSettingsSection />
+              )}
               {section === 'security' && <SecuritySection />}
               {section === 'billing' && perms.isOwner && <BillingSection />}
               {section === 'data-privacy' && perms.isOwner && <DataPrivacySection />}

@@ -158,6 +158,9 @@ export default function ClientDetail({
         onAssigned={(assignedToUserId) =>
           setClient((prev) => (prev ? { ...prev, assignedToUserId } : prev))
         }
+        onChaseModeChanged={(chaseMode) =>
+          setClient((prev) => (prev ? { ...prev, chaseMode } : prev))
+        }
       />
 
       <div style={{ padding: '18px 28px', flex: 1 }}>

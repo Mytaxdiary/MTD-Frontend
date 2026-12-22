@@ -35,6 +35,8 @@ export interface ChaseClientRecord {
   channel: string
   /** bookkeeping | data-request */
   workflowType: string
+  /** auto | manual. Clients start as manual until the firm sets auto. */
+  chaseMode?: 'auto' | 'manual'
   obligationsFallback?: boolean
 }
 

@@ -33,6 +33,8 @@ export interface ClientRecord {
   pipelineStatus?: PipelineStatus | string
   /** Staff user this client is assigned to. Null when unassigned. */
   assignedToUserId?: string | null
+  /** auto | manual. New and existing clients start as manual. */
+  chaseMode?: 'auto' | 'manual'
   createdAt: string
   /** Present on list responses - HMRC businesses with per-business chase stats */
   businesses?: ClientBusinessRow[]
@@ -558,6 +560,13 @@ export const clientsService = {
   async assign(id: string, assignedToUserId: string | null): Promise<ClientRecord> {
     const res = await apiClient.patch<{ data: ClientRecord }>(`/clients/${id}/assignment`, {
       assignedToUserId,
+    })
+    return res.data.data
+  },
+
+  async updateChaseMode(id: string, chaseMode: 'auto' | 'manual'): Promise<ClientRecord> {
+    const res = await apiClient.patch<{ data: ClientRecord }>(`/clients/${id}/chase-mode`, {
+      chaseMode,
     })
     return res.data.data
   },
