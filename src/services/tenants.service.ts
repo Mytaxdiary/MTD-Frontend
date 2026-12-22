@@ -21,6 +21,16 @@ export interface UpdateFirmDetailsPayload {
   postcode?: string
 }
 
+export interface ChaseSettings {
+  autoChaseEnabled: boolean
+  chaseFrequencyDays: number
+}
+
+export interface UpdateChaseSettingsPayload {
+  autoChaseEnabled?: boolean
+  chaseFrequencyDays?: number
+}
+
 const tenantsService = {
   async getFirmDetails(): Promise<FirmDetails> {
     const res = await axiosClient.get<{ data: FirmDetails }>('/tenants/me')
@@ -48,6 +58,19 @@ const tenantsService = {
 
   async deleteLogo(): Promise<FirmDetails> {
     const res = await axiosClient.delete<{ data: FirmDetails }>('/tenants/me/logo')
+    return res.data.data
+  },
+
+  async getChaseSettings(): Promise<ChaseSettings> {
+    const res = await axiosClient.get<{ data: ChaseSettings }>('/tenants/me/chase-settings')
+    return res.data.data
+  },
+
+  async updateChaseSettings(payload: UpdateChaseSettingsPayload): Promise<ChaseSettings> {
+    const res = await axiosClient.patch<{ data: ChaseSettings }>(
+      '/tenants/me/chase-settings',
+      payload,
+    )
     return res.data.data
   },
 }
