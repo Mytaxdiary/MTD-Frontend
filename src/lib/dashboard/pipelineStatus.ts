@@ -1,5 +1,5 @@
 /**
- * Single pipeline status used by every dashboard view (list / kanban / year).
+ * Single pipeline status used by every dashboard view (year table / kanban).
  * Keep in sync with mtd-api/src/modules/dashboard/pipeline-status.ts
  */
 export const PIPELINE_STATUSES = [

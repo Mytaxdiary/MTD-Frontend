@@ -35,17 +35,6 @@ const outlineBtn: React.CSSProperties = {
   color: B.text,
 }
 
-const primaryBtn: React.CSSProperties = {
-  padding: '8px 18px',
-  borderRadius: 8,
-  border: 'none',
-  background: B.primaryBtn,
-  fontSize: 13,
-  fontWeight: 600,
-  cursor: 'pointer',
-  color: '#fff',
-}
-
 type ReviewKind = 'self-employment' | 'uk-property'
 
 export default function QuarterlyReview() {
@@ -62,10 +51,6 @@ export default function QuarterlyReview() {
   const [propertyData, setPropertyData] = useState<UkPropertyCumulativeSummaryResponse | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [confirming, setConfirming] = useState(false)
-  const [submitting, setSubmitting] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
-
   const data = isProperty ? propertyData : seData
   const periodDates = data?.periodDates ?? null
   const income = isProperty
@@ -75,11 +60,7 @@ export default function QuarterlyReview() {
     ? (propertyData?.consolidatedExpenses ?? 0)
     : (seData?.periodExpenses.consolidatedExpenses ?? 0)
   const net = income - expenses
-  const canSubmit = !!data && data.source !== 'empty' && !!periodDates && !submitted
-  const breadcrumb = isProperty ? 'UK property cumulative submit' : 'Self-employment cumulative submit'
-  const confirmApiName = isProperty
-    ? 'Create or Amend a UK Property Cumulative Period Summary'
-    : 'Create or Amend a Self-Employment Cumulative Period Summary'
+  const breadcrumb = isProperty ? 'UK property cumulative figures' : 'Self-employment cumulative figures'
 
   const backToClient = () => {
     if (clientId) router.push(`/clients/detail?id=${encodeURIComponent(clientId)}`)
@@ -100,7 +81,6 @@ export default function QuarterlyReview() {
     let cancelled = false
     setLoading(true)
     setError(null)
-    setSubmitted(false)
     setSeData(null)
     setPropertyData(null)
 
@@ -126,42 +106,6 @@ export default function QuarterlyReview() {
       cancelled = true
     }
   }, [clientId, businessId, taxYear, isProperty])
-
-  async function handleSubmit() {
-    if (!clientId || !businessId || !periodDates || submitting) return
-    setSubmitting(true)
-    setError(null)
-    try {
-      if (isProperty && propertyData) {
-        const result = await clientsService.submitUkPropertyCumulative(
-          clientId,
-          businessId,
-          taxYear,
-          {
-            fromDate: periodDates.periodStartDate,
-            toDate: periodDates.periodEndDate,
-            periodAmount: propertyData.periodAmount,
-            consolidatedExpenses: propertyData.consolidatedExpenses,
-          },
-        )
-        setPropertyData(result)
-      } else if (seData) {
-        const result = await clientsService.submitSeCumulative(clientId, businessId, taxYear, {
-          periodDates,
-          periodIncome: seData.periodIncome,
-          periodExpenses: seData.periodExpenses,
-        })
-        setSeData(result)
-      }
-      setSubmitted(true)
-      setConfirming(false)
-    } catch (err: unknown) {
-      setError((err as Error)?.message ?? 'HMRC rejected the cumulative submission.')
-      setConfirming(false)
-    } finally {
-      setSubmitting(false)
-    }
-  }
 
   return (
     <div style={{ flex: 1, overflow: 'auto', display: 'flex', flexDirection: 'column' }}>
@@ -190,7 +134,7 @@ export default function QuarterlyReview() {
 
       <div style={{ padding: '20px 28px 32px', maxWidth: 720 }}>
         <div style={{ fontSize: 24, fontWeight: 700, letterSpacing: '-0.02em' }}>
-          Review cumulative update
+          Cumulative figures
         </div>
         <div style={{ fontSize: 14, color: B.muted, marginTop: 4 }}>
           {client?.name ?? 'Client'}
@@ -237,8 +181,7 @@ export default function QuarterlyReview() {
                 }}
               >
                 No cumulative summary is on HMRC yet. These are sandbox test figures for the latest
-                completed quarter. Production will not invent figures. It will only submit retrieved
-                digital records.
+                completed quarter.
               </div>
             )}
 
@@ -255,8 +198,8 @@ export default function QuarterlyReview() {
                 }}
               >
                 {isProperty
-                  ? 'There are no HMRC or accounting figures to submit for this UK property business.'
-                  : 'There are no HMRC or accounting figures to submit for this self-employment business.'}
+                  ? 'No cumulative figures found for this UK property business yet.'
+                  : 'No cumulative figures found for this self-employment business yet.'}
               </div>
             )}
 
@@ -294,91 +237,14 @@ export default function QuarterlyReview() {
               />
             </div>
 
-            {submitted && (
-              <div
-                style={{
-                  marginTop: 16,
-                  padding: '10px 12px',
-                  background: B.greenBg,
-                  border: '1px solid #A7F3D0',
-                  borderRadius: 8,
-                  fontSize: 13,
-                  color: B.greenText,
-                }}
-              >
-                HMRC accepted the cumulative submission. Figures above are the retrieved summary
-                after submit.
-              </div>
-            )}
-
             <div style={{ display: 'flex', gap: 8, marginTop: 20 }}>
               <button type="button" style={outlineBtn} onClick={backToClient}>
                 Back to client
               </button>
-              {canSubmit && (
-                <button
-                  type="button"
-                  style={{ ...primaryBtn, opacity: submitting ? 0.7 : 1 }}
-                  disabled={submitting}
-                  onClick={() => setConfirming(true)}
-                >
-                  {data.source === 'hmrc' ? 'Amend and submit to HMRC' : 'Submit to HMRC'}
-                </button>
-              )}
             </div>
           </>
         )}
       </div>
-
-      {confirming && periodDates && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            background: 'rgba(15,23,42,0.4)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 40,
-            padding: 20,
-          }}
-        >
-          <div
-            style={{
-              background: B.white,
-              borderRadius: 12,
-              padding: 24,
-              maxWidth: 440,
-              width: '100%',
-            }}
-          >
-            <div style={{ fontSize: 16, fontWeight: 700 }}>Submit to HMRC?</div>
-            <p style={{ fontSize: 13, color: B.muted, lineHeight: 1.5 }}>
-              This will call {confirmApiName} for <b>{taxYear}</b> (
-              {fmtDate(periodDates.periodStartDate)} – {fmtDate(periodDates.periodEndDate)}). Income{' '}
-              {fmtGbp(income)}, expenses {fmtGbp(expenses)}.
-            </p>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
-              <button
-                type="button"
-                style={outlineBtn}
-                disabled={submitting}
-                onClick={() => setConfirming(false)}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                style={{ ...primaryBtn, opacity: submitting ? 0.7 : 1 }}
-                disabled={submitting}
-                onClick={() => void handleSubmit()}
-              >
-                {submitting ? 'Submitting...' : 'Confirm submit'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   )
 }

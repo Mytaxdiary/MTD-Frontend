@@ -60,7 +60,7 @@ export default function PrivacyBody({ termsHref, cookiesHref }: Props) {
           items={[
             'To provide, maintain, and secure the Service, which is necessary for performance of our contract with you.',
             'To process payments and manage your Subscription, which is necessary for performance of our contract with you.',
-            'To send client chase and related emails from your connected mailbox when you choose to use that feature, which is necessary for performance of our contract with you.',
+            'To send client chase and related emails from your firm connected mailbox, which is necessary for performance of our contract with you.',
             'To respond to support queries and communicate service updates, which is necessary for performance of our contract with you, or our legitimate interest in maintaining the relationship.',
             'To analyse and improve the Service via PostHog and, where configured, Google Analytics, based on your consent (managed via our cookie banner) or our legitimate interest in understanding platform usage, as applicable.',
             'To comply with legal and accounting obligations, such as retaining billing records, which is necessary for compliance with a legal obligation.',
@@ -104,9 +104,10 @@ export default function PrivacyBody({ termsHref, cookiesHref }: Props) {
 
       <LegalSection num="7" title="Connected Email Accounts (Gmail and Microsoft)">
         <LegalP>
-          The Service can optionally connect to your firm&apos;s Gmail or Microsoft Outlook mailbox
-          so chase and related client emails are sent from your own address. Connecting a mailbox is
-          optional. You can disconnect it at any time in the Service.
+          The firm owner must connect the firm&apos;s Gmail or Microsoft Outlook mailbox so chase
+          and related client emails are sent from that address. Staff use the same firm mailbox.
+          The owner can disconnect it in the Service. Client emails are not sent until a mailbox is
+          connected.
         </LegalP>
         <LegalP>
           When you connect Gmail, we request only send access (

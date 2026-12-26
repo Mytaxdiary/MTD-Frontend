@@ -2,6 +2,8 @@
 
 import AppSidebar from './appSidebar'
 import FirmDetailsBanner from './FirmDetailsBanner'
+import StaffMailboxBanner from './StaffMailboxBanner'
+import MailboxRequiredGate from './MailboxRequiredGate'
 import TokenRefreshProvider from '@/components/auth/TokenRefreshProvider'
 import CurrentUserProvider from '@/components/auth/CurrentUserProvider'
 
@@ -28,8 +30,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             tabIndex={-1}
             style={{ flex: 1, minWidth: 0, overflowY: 'auto', outline: 'none' }}
           >
-            <FirmDetailsBanner />
-            {children}
+            <MailboxRequiredGate>
+              <FirmDetailsBanner />
+              <StaffMailboxBanner />
+              {children}
+            </MailboxRequiredGate>
           </main>
         </div>
       </CurrentUserProvider>

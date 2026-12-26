@@ -1,6 +1,7 @@
 ﻿'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import B from '@/styles/theme'
 import { Card, CardHeader } from '@/components/ui/card'
 import {
@@ -13,6 +14,7 @@ import {
 } from '@/services/clients.service'
 import { usePermissions } from '@/hooks/usePermissions'
 import { isHmrcSandboxUiEnabled } from '@/lib/hmrc/sandboxUi'
+import { currentUkTaxYear } from '@/lib/hmrc/taxYear'
 
 const outlineBtn: React.CSSProperties = {
   padding: '7px 14px',
@@ -31,6 +33,10 @@ function fmtType(type: string): string {
 
 function isUkPropertyType(type: string): boolean {
   return type === 'uk-property' || type.startsWith('uk-property')
+}
+
+function canViewCumulative(type: string): boolean {
+  return type === 'self-employment' || isUkPropertyType(type)
 }
 
 function fmtMoney(amount: number | null | undefined): string {
@@ -216,9 +222,21 @@ function BusinessRow({
   propertyLoading: boolean
   propertyError: string | null
 }) {
+  const router = useRouter()
   const [details, setDetails] = useState<BusinessDetailsResponse | null>(null)
   const [loadingDetails, setLoadingDetails] = useState(false)
   const [detailError, setDetailError] = useState<string | null>(null)
+  const showViewCumulative = canViewCumulative(item.typeOfBusiness)
+
+  const openCumulative = () => {
+    const params = new URLSearchParams({
+      id: clientId,
+      businessId: item.businessId,
+      type: isUkPropertyType(item.typeOfBusiness) ? 'uk-property' : 'self-employment',
+      taxYear: currentUkTaxYear(),
+    })
+    router.push(`/quarterly-review?${params.toString()}`)
+  }
 
   useEffect(() => {
     if (!expanded) return
@@ -256,72 +274,64 @@ function BusinessRow({
         overflow: 'hidden',
       }}
     >
-      <button
-        type="button"
-        onClick={onToggle}
+      <div
         style={{
-          width: '100%',
           display: 'flex',
-          justifyContent: 'space-between',
           alignItems: 'center',
-          gap: 12,
-          padding: '12px 14px',
+          gap: 8,
           background: expanded ? B.surface : B.white,
-          border: 'none',
-          cursor: 'pointer',
-          textAlign: 'left',
         }}
       >
-        <div>
-          <div
-            style={{ fontSize: 13, fontWeight: 600, color: B.text, textTransform: 'capitalize' }}
-          >
-            {fmtType(item.typeOfBusiness)}
-          </div>
-          {item.tradingName && (
-            <div style={{ fontSize: 12, color: B.muted, marginTop: 2 }}>{item.tradingName}</div>
-          )}
-        </div>
-        <div style={{ textAlign: 'right', flexShrink: 0 }}>
-          <div style={{ fontSize: 11, fontFamily: 'monospace', color: B.muted }}>
-            {item.businessId}
-          </div>
-          <div style={{ fontSize: 11, color: B.primary, marginTop: 2 }}>
-            {expanded ? 'Hide' : 'Details'}
-          </div>
-        </div>
-      </button>
-      {item.typeOfBusiness === 'self-employment' && (
-        <div
+        <button
+          type="button"
+          onClick={onToggle}
           style={{
-            padding: '0 14px 10px',
-            background: expanded ? B.surface : B.white,
+            flex: 1,
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: 12,
+            padding: '12px 14px',
+            background: 'transparent',
+            border: 'none',
+            cursor: 'pointer',
+            textAlign: 'left',
           }}
         >
-          <a
-            href={`/quarterly-review?id=${encodeURIComponent(clientId)}&businessId=${encodeURIComponent(item.businessId)}`}
-            style={{ fontSize: 12, fontWeight: 600, color: B.link, textDecoration: 'none' }}
+          <div>
+            <div
+              style={{ fontSize: 13, fontWeight: 600, color: B.text, textTransform: 'capitalize' }}
+            >
+              {fmtType(item.typeOfBusiness)}
+            </div>
+            {item.tradingName && (
+              <div style={{ fontSize: 12, color: B.muted, marginTop: 2 }}>{item.tradingName}</div>
+            )}
+          </div>
+          <div style={{ textAlign: 'right', flexShrink: 0 }}>
+            <div style={{ fontSize: 11, fontFamily: 'monospace', color: B.muted }}>
+              {item.businessId}
+            </div>
+            <div style={{ fontSize: 11, color: B.primary, marginTop: 2 }}>
+              {expanded ? 'Hide' : 'Details'}
+            </div>
+          </div>
+        </button>
+        {showViewCumulative && (
+          <button
+            type="button"
+            onClick={openCumulative}
+            style={{
+              ...outlineBtn,
+              marginRight: 12,
+              flexShrink: 0,
+              whiteSpace: 'nowrap',
+            }}
           >
-            Submit cumulative
-          </a>
-        </div>
-      )}
-      {isUkPropertyType(item.typeOfBusiness) && (
-        <div
-          style={{
-            padding: '0 14px 10px',
-            background: expanded ? B.surface : B.white,
-          }}
-        >
-          <a
-            href={`/quarterly-review?id=${encodeURIComponent(clientId)}&businessId=${encodeURIComponent(item.businessId)}&type=uk-property`}
-            style={{ fontSize: 12, fontWeight: 600, color: B.link, textDecoration: 'none' }}
-          >
-            Submit cumulative
-          </a>
-        </div>
-      )}
-
+            View cumulative
+          </button>
+        )}
+      </div>
       {expanded && (
         <div style={{ padding: '0 14px 14px', background: B.surface }}>
           {loadingDetails && (
@@ -524,7 +534,7 @@ export default function BusinessesCard({
     <Card>
       <CardHeader
         title="HMRC businesses"
-        sub="Business Details v2.0, income sources for this client"
+        sub="Income sources for this client"
       />
       <div style={{ padding: '12px 20px 16px' }}>
         {!canFetch && (

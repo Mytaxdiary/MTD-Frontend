@@ -8,15 +8,17 @@ import { incomeTypeLabel } from '@/lib/helpers/clientType'
 export type ColKeys = 'type' | 'mtd' | 'deadline' | 'filing' | 'chase' | 'income'
 
 export type ClientListRow = {
-  /** Selection / chase key: clientId::businessId */
+  /** Selection key: one row per client */
   rowKey: string
   id: string
-  businessId: string | null
+  /** All HMRC business ids for this client */
+  businessIds: string[]
   name: string
   /** NINO (secondary id under client name) */
   nino: string
-  /** Trading name for the business column */
+  /** Trading names for the business column, one per line */
   businessName: string
+  businessNames: string[]
   type: string[]
   mtd: string
   deadline: string
@@ -37,6 +39,14 @@ function escapeCsvCell(value: unknown): string {
     return `"${s.replace(/"/g, '""')}"`
   }
   return s
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
 }
 
 function titleCase(s: string): string {
@@ -129,7 +139,9 @@ export function printPdf(rows: ClientListRow[], cols: Record<ColKeys, boolean>):
     .map((r) => {
       const cells = colDefs.map((c) => {
         const val = r[c.key]
-        const display = Array.isArray(val) ? val.join(', ') || '-' : String(val ?? '-')
+        const display = Array.isArray(val)
+          ? escapeHtml(val.join(', ') || '-')
+          : escapeHtml(String(val ?? '-')).replace(/\n/g, '<br>')
         return `<td>${display}</td>`
       })
       return `<tr>${cells.join('')}</tr>`

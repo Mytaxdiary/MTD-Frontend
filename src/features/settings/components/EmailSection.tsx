@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react'
 import B from '@/styles/theme'
 import { Card, CardHeader as CardHead } from '@/components/ui/card'
+import { usePermissions } from '@/hooks/usePermissions'
+import { useCurrentUser } from '@/components/auth/CurrentUserProvider'
 import {
   emailConnectionService,
   type EmailConnectionStatus,
@@ -46,6 +48,8 @@ function providerLabel(p?: EmailProvider): string {
 }
 
 export default function EmailSection() {
+  const { isOwner } = usePermissions()
+  const { refresh } = useCurrentUser()
   const [status, setStatus] = useState<EmailConnectionStatus | null>(null)
   const [loading, setLoading] = useState(true)
   const [connecting, setConnecting] = useState<EmailProvider | null>(null)
@@ -78,6 +82,9 @@ export default function EmailSection() {
     setConnectError(null)
     try {
       emailConnectionService.rememberProvider(provider)
+      emailConnectionService.rememberReturnPath(
+        window.location.pathname === '/connect-email' ? '/dashboard' : '/settings?section=email',
+      )
       const authUrl = await emailConnectionService.getConnectUrl(provider)
       window.location.href = authUrl
     } catch (err: unknown) {
@@ -97,6 +104,7 @@ export default function EmailSection() {
     try {
       const latest = await emailConnectionService.refreshToken()
       setStatus(latest)
+      await refresh()
     } catch (err: unknown) {
       const msg =
         (err as { response?: { data?: { message?: string } }; message?: string })?.response?.data
@@ -113,7 +121,7 @@ export default function EmailSection() {
 
   return (
     <>
-      {showModal && (
+      {showModal && isOwner && (
         <div
           style={{
             position: 'fixed',
@@ -140,8 +148,7 @@ export default function EmailSection() {
               Disconnect email?
             </div>
             <div style={{ fontSize: 13, color: B.muted, lineHeight: 1.6, marginBottom: 24 }}>
-              Client emails will send from the My Tax Diary system address until you reconnect
-              Gmail or Outlook.
+              Client emails cannot be sent until you reconnect Gmail or Outlook.
             </div>
             {disconnectError && (
               <div
@@ -190,6 +197,7 @@ export default function EmailSection() {
                     await emailConnectionService.disconnect()
                     setStatus({ connected: false })
                     setShowModal(false)
+                    await refresh()
                   } catch (err: unknown) {
                     const msg =
                       (err as { response?: { data?: { message?: string } } })?.response?.data
@@ -230,9 +238,9 @@ export default function EmailSection() {
         />
         <div style={{ padding: '18px 20px' }}>
           <p style={{ fontSize: 13, color: B.muted, margin: '0 0 16px', lineHeight: 1.55 }}>
-            Connect your Gmail or Outlook mailbox so chase, invitation, and portal emails to
-            clients send from your address. If disconnected, emails fall back to the My Tax Diary
-            system sender.
+            {isOwner
+              ? 'Connect the firm Gmail or Outlook mailbox so chase, invitation, and portal emails to clients send from that address.'
+              : 'This is the firm mailbox used for chase, invitation, and portal emails to clients. Only the firm owner can connect or disconnect it.'}
           </p>
 
           {connectError && (
@@ -271,21 +279,23 @@ export default function EmailSection() {
                 <span style={{ color: B.muted }}>Token expires</span>
                 <span>{fmt(status?.accessTokenExpiresAt)}</span>
               </div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-                <button
-                  type="button"
-                  style={outlineBtn}
-                  disabled={refreshing}
-                  onClick={() => void handleRefresh()}
-                >
-                  {refreshing ? 'Refreshing…' : 'Refresh token'}
-                </button>
-                <button type="button" style={outlineBtn} onClick={() => setShowModal(true)}>
-                  Disconnect
-                </button>
-              </div>
+              {isOwner && (
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+                  <button
+                    type="button"
+                    style={outlineBtn}
+                    disabled={refreshing}
+                    onClick={() => void handleRefresh()}
+                  >
+                    {refreshing ? 'Refreshing…' : 'Refresh token'}
+                  </button>
+                  <button type="button" style={outlineBtn} onClick={() => setShowModal(true)}>
+                    Disconnect
+                  </button>
+                </div>
+              )}
             </>
-          ) : (
+          ) : isOwner ? (
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
               <button
                 type="button"
@@ -304,6 +314,11 @@ export default function EmailSection() {
                 {connecting === 'outlook' ? 'Redirecting…' : 'Connect Outlook'}
               </button>
             </div>
+          ) : (
+            <p style={{ fontSize: 13, color: B.text, margin: 0, lineHeight: 1.55 }}>
+              Ask the firm owner to connect Gmail or Outlook. Client emails cannot be sent until
+              then.
+            </p>
           )}
         </div>
       </Card>

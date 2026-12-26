@@ -24,8 +24,12 @@ function formatBusinessType(typeOfBusiness?: string): string {
     .join(' ')
 }
 
-/** Expand one client into one list row per HMRC business (or a single fallback row). */
-function mapToRows(c: ClientRecord): ClientListRow[] {
+function businessLabel(b: { tradingName?: string; typeOfBusiness?: string; businessId: string }): string {
+  return b.tradingName?.trim() || formatBusinessType(b.typeOfBusiness) || b.businessId
+}
+
+/** One list row per client. Businesses are listed together in the business column. */
+function mapToRow(c: ClientRecord): ClientListRow {
   const statusMap: Record<string, string> = {
     pending: 'pending',
     'partial-auth': 'partial-auth',
@@ -52,50 +56,32 @@ function mapToRows(c: ClientRecord): ClientListRow[] {
         : 'Pending'
 
   const businesses = c.businesses ?? []
-  if (businesses.length === 0) {
-    return [
-      {
-        rowKey: `${c.id}::`,
-        id: c.id,
-        businessId: null,
-        name: c.name,
-        nino: c.nino,
-        businessName: '-',
-        type: [],
-        mtd,
-        deadline: 'N/A',
-        filing: baseFiling,
-        chase: needsResend ? 'resend' : '',
-        agentType: c.agentType,
-        income: 0,
-        needsResend,
-        chaseCount: 0,
-        assignedToUserId: c.assignedToUserId ?? null,
-      },
-    ]
-  }
+  const businessNames = businesses.map(businessLabel)
+  const chaseCount = businesses.reduce((sum, b) => sum + (b.chaseCount ?? 0), 0)
+  const chased = chaseCount > 0
+  const types = [
+    ...new Set(businesses.map((b) => b.typeOfBusiness).filter((t): t is string => Boolean(t))),
+  ]
 
-  return businesses.map((b) => {
-    const chased = (b.chaseCount ?? 0) > 0
-    return {
-      rowKey: `${c.id}::${b.businessId}`,
-      id: c.id,
-      businessId: b.businessId,
-      name: c.name,
-      nino: c.nino,
-      businessName: b.tradingName?.trim() || formatBusinessType(b.typeOfBusiness) || b.businessId,
-      type: b.typeOfBusiness ? [b.typeOfBusiness] : [],
-      mtd,
-      deadline: 'N/A',
-      filing: chased ? 'chased' : baseFiling,
-      chase: needsResend ? 'resend' : chased ? 'chased' : '',
-      agentType: c.agentType,
-        income: 0,
-        needsResend,
-        chaseCount: b.chaseCount ?? 0,
-        assignedToUserId: c.assignedToUserId ?? null,
-      }
-  })
+  return {
+    rowKey: c.id,
+    id: c.id,
+    businessIds: businesses.map((b) => b.businessId),
+    name: c.name,
+    nino: c.nino,
+    businessName: businessNames.join('\n') || '-',
+    businessNames,
+    type: types,
+    mtd,
+    deadline: 'N/A',
+    filing: chased ? 'chased' : baseFiling,
+    chase: needsResend ? 'resend' : chased ? 'chased' : '',
+    agentType: c.agentType,
+    income: 0,
+    needsResend,
+    chaseCount,
+    assignedToUserId: c.assignedToUserId ?? null,
+  }
 }
 
 const Badge = ({ status }: { status: string }) => {
@@ -242,7 +228,7 @@ export default function ClientList({
   const [sortCol, setSortCol] = useState('name')
   const [sortDir, setSortDir] = useState('asc')
 
-  // UI state - selected rowKeys (clientId::businessId)
+  // UI state - selected client ids
   const [selected, setSelected] = useState(new Set<string>())
   const [cols, setCols] = useState<Record<ColKeys, boolean>>(defaultCols)
   const [showColPicker, setShowColPicker] = useState(false)
@@ -264,7 +250,7 @@ export default function ClientList({
         agentType: agentType !== 'all' ? agentType : undefined,
       })
       .then((res) => {
-        const rows = res.clients.flatMap(mapToRows)
+        const rows = res.clients.map(mapToRow)
         setClients(
           isStaff
             ? rows.filter((row) => !row.assignedToUserId || row.assignedToUserId === user?.id)
@@ -337,18 +323,18 @@ export default function ClientList({
     }
   }
 
-  /** Open Chase Manager with selected business rows pre-checked. */
+  /** Open Chase Manager with every business of the selected clients pre-checked. */
   function handleChaseSelected() {
     const chaseable = clients.filter(
       (c) =>
         selected.has(c.rowKey) &&
-        c.businessId &&
+        c.businessIds.length > 0 &&
         (c.filing === 'filed' || c.filing === 'chased'),
     )
 
     if (chaseable.length === 0) {
       alert(
-        'Chase only works for authorised clients with a business. Select at least one business row, or finish authorisation first.',
+        'Chase only works for authorised clients with a business. Select at least one client, or finish authorisation first.',
       )
       return
     }
@@ -356,12 +342,12 @@ export default function ClientList({
     const skipped = selected.size - chaseable.length
     if (skipped > 0) {
       const ok = window.confirm(
-        `${skipped} selected row${skipped === 1 ? ' is' : 's are'} not chaseable and will be skipped. Continue with ${chaseable.length}?`,
+        `${skipped} selected client${skipped === 1 ? ' is' : 's are'} not chaseable and will be skipped. Continue with ${chaseable.length}?`,
       )
       if (!ok) return
     }
 
-    const targets = chaseable.map((c) => `${c.id}|${c.businessId}`).join(',')
+    const targets = chaseable.flatMap((c) => c.businessIds.map((businessId) => `${c.id}|${businessId}`)).join(',')
     const params = new URLSearchParams({ targets })
     router.push(`/chase?${params.toString()}`)
   }
@@ -905,9 +891,18 @@ export default function ClientList({
                       <div style={{ fontSize: 12, color: B.light, marginTop: 2 }}>{c.nino}</div>
                     </td>
                     <td style={{ padding: '11px 14px' }}>
-                      <div style={{ fontSize: 13, fontWeight: 500, color: B.text }}>
-                        {c.businessName}
-                      </div>
+                      {c.businessNames.length === 0 ? (
+                        <div style={{ fontSize: 13, fontWeight: 500, color: B.text }}>-</div>
+                      ) : (
+                        c.businessNames.map((name, idx) => (
+                          <div
+                            key={c.businessIds[idx] ?? `${name}-${idx}`}
+                            style={{ fontSize: 13, fontWeight: 500, color: B.text, lineHeight: 1.45 }}
+                          >
+                            {name}
+                          </div>
+                        ))
+                      )}
                     </td>
                     {cols.type && (
                       <td style={{ padding: '11px 14px' }}>

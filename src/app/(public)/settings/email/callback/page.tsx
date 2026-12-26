@@ -33,14 +33,19 @@ export default function EmailCallbackPage() {
     }
 
     if (provider !== 'gmail' && provider !== 'outlook') {
-      setError('Missing email provider. Start again from Settings → Email connection.')
+      setError('Missing email provider. Start again from Email connection.')
       return
     }
 
     emailConnectionService
       .exchangeCode(code, provider)
       .then(() => {
-        router.replace('/settings?section=email')
+        const next = emailConnectionService.takeRememberedReturnPath()
+        const allowed =
+          next === '/dashboard' ||
+          next === '/settings?section=email' ||
+          next === '/connect-email'
+        router.replace(allowed && next ? next : '/settings?section=email')
       })
       .catch((err) => {
         const msg =

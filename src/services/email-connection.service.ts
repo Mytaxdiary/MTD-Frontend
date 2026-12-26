@@ -12,6 +12,7 @@ export interface EmailConnectionStatus {
 }
 
 const PROVIDER_STORAGE_KEY = 'mtd_email_oauth_provider'
+const RETURN_STORAGE_KEY = 'mtd_email_oauth_return'
 
 export const emailConnectionService = {
   rememberProvider(provider: EmailProvider): void {
@@ -26,6 +27,19 @@ export const emailConnectionService = {
     sessionStorage.removeItem(PROVIDER_STORAGE_KEY)
     if (v === 'gmail' || v === 'outlook') return v
     return null
+  },
+
+  rememberReturnPath(path: string): void {
+    if (typeof window !== 'undefined') {
+      sessionStorage.setItem(RETURN_STORAGE_KEY, path)
+    }
+  },
+
+  takeRememberedReturnPath(): string | null {
+    if (typeof window === 'undefined') return null
+    const v = sessionStorage.getItem(RETURN_STORAGE_KEY)
+    sessionStorage.removeItem(RETURN_STORAGE_KEY)
+    return v
   },
 
   async getConnectUrl(provider: EmailProvider): Promise<string> {

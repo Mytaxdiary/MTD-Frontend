@@ -39,10 +39,10 @@ export default function TermsBody({ privacyHref }: Props) {
           its client base in one place.
         </LegalP>
         <LegalP>
-          Optionally, you may connect a Gmail or Microsoft Outlook mailbox so the Service can send
-          client chase and related emails from your firm&apos;s own address. Emails are sent only
-          when you use that feature. Connecting a mailbox is not required to use HMRC monitoring
-          features, and you may disconnect it at any time.
+          The firm owner must connect a Gmail or Microsoft Outlook mailbox so the Service can send
+          client chase and related emails from the firm&apos;s own address. Staff use that same
+          mailbox. Client emails are not sent from My Tax Diary. The owner may disconnect the
+          mailbox at any time, and client emails cannot be sent until it is connected again.
         </LegalP>
       </LegalSection>
 

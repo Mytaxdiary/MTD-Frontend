@@ -31,7 +31,8 @@ export default function Settings(_props: { navigate?: (route: string) => void })
       if (s.k === 'sandbox-invitations') return sandboxUi && perms.canAddClients
       if (s.k === 'team' || s.k === 'billing' || s.k === 'data-privacy') return perms.isOwner
       if (s.k === 'security') return true
-      if (s.k === 'email' || s.k === 'chase') return perms.canViewSettings || perms.canChase
+      if (s.k === 'email') return true
+      if (s.k === 'chase') return perms.canViewSettings || perms.canChase
       if (s.k === 'customers') return perms.canAddClients
       return perms.canViewSettings
     })
@@ -94,7 +95,7 @@ export default function Settings(_props: { navigate?: (route: string) => void })
             <div>
               {section === 'firm' && perms.canViewSettings && <FirmDetailsSection />}
               {section === 'hmrc' && perms.canViewSettings && <HmrcSection />}
-              {section === 'email' && (perms.canViewSettings || perms.canChase) && <EmailSection />}
+              {section === 'email' && <EmailSection />}
               {section === 'customers' && perms.canAddClients && <CustomerManagementSection />}
               {section === 'sandbox-invitations' && sandboxUi && perms.canAddClients && (
                 <SandboxInvitationsSection />

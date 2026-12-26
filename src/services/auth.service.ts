@@ -56,6 +56,10 @@ export interface AuthUser {
   trialEndsAt?: string | null
   /** Owner: show complete-firm-details banner until profile fields are filled */
   needsFirmDetails?: boolean
+  /** Owner: firm Gmail or Outlook is not connected yet */
+  needsMailboxConnection?: boolean
+  /** True when the firm mailbox is connected */
+  firmMailboxConnected?: boolean
 }
 
 export interface AuthTokens {

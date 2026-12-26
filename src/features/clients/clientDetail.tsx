@@ -5,7 +5,7 @@ import {
   clientsService,
   type BusinessListItem,
   type ClientRecord,
-  type IncomeSummaryResponse,
+  type SubmittedFiguresResponse,
 } from '@/services/clients.service'
 import { sanitizeHmrcAmount } from '@/lib/hmrc/liabilityLabel'
 import LiabilitiesTab from '@/features/clients/LiabilitiesTab'
@@ -38,8 +38,10 @@ export default function ClientDetail({
   const [outstandingBalance, setOutstandingBalance] = useState<number | null>(null)
   const [outstandingLoading, setOutstandingLoading] = useState(false)
   const [outstandingError, setOutstandingError] = useState(false)
-  const [incomeSummary, setIncomeSummary] = useState<IncomeSummaryResponse | null>(null)
-  const [incomeSummaryLoading, setIncomeSummaryLoading] = useState(false)
+  const [submittedFigures, setSubmittedFigures] = useState<SubmittedFiguresResponse | null>(null)
+  const [submittedFiguresLoading, setSubmittedFiguresLoading] = useState(false)
+  const [submittedFiguresError, setSubmittedFiguresError] = useState<string | null>(null)
+  const [scrollToSubmittedFigures, setScrollToSubmittedFigures] = useState(false)
 
   const [previewLoading, setPreviewLoading] = useState(false)
 
@@ -89,15 +91,19 @@ export default function ClientDetail({
     }
   }, [])
 
-  const fetchIncomeSummary = useCallback(async (id: string) => {
-    setIncomeSummaryLoading(true)
+  const fetchSubmittedFigures = useCallback(async (id: string) => {
+    setSubmittedFiguresLoading(true)
+    setSubmittedFiguresError(null)
     try {
-      const data = await clientsService.getIncomeSummary(id)
-      setIncomeSummary(data)
-    } catch {
-      setIncomeSummary(null)
+      const data = await clientsService.getSubmittedFigures(id)
+      setSubmittedFigures(data)
+    } catch (err: unknown) {
+      setSubmittedFigures(null)
+      setSubmittedFiguresError(
+        (err as Error)?.message ?? 'Failed to load submitted figures from HMRC.',
+      )
     } finally {
-      setIncomeSummaryLoading(false)
+      setSubmittedFiguresLoading(false)
     }
   }, [])
 
@@ -109,14 +115,37 @@ export default function ClientDetail({
         setOutstandingLoading(false)
         setOutstandingError(false)
       }
-      void fetchIncomeSummary(client.id)
+      void fetchSubmittedFigures(client.id)
     } else {
       setOutstandingBalance(null)
       setOutstandingLoading(false)
       setOutstandingError(false)
-      setIncomeSummary(null)
+      setSubmittedFigures(null)
+      setSubmittedFiguresLoading(false)
+      setSubmittedFiguresError(null)
     }
-  }, [client?.id, client?.authorisedAt, fetchOutstanding, fetchIncomeSummary, canViewLiabilities])
+  }, [client?.id, client?.authorisedAt, fetchOutstanding, fetchSubmittedFigures, canViewLiabilities])
+
+  useEffect(() => {
+    if (!scrollToSubmittedFigures || activeTab !== 'overview') return
+    let frame = 0
+    let attempts = 0
+    const tryScroll = () => {
+      const el = document.getElementById('cumulative-submitted-figures')
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        setScrollToSubmittedFigures(false)
+        return
+      }
+      if (attempts++ < 20) {
+        frame = window.requestAnimationFrame(tryScroll)
+        return
+      }
+      setScrollToSubmittedFigures(false)
+    }
+    frame = window.requestAnimationFrame(tryScroll)
+    return () => window.cancelAnimationFrame(frame)
+  }, [scrollToSubmittedFigures, activeTab, submittedFiguresLoading])
 
   useEffect(() => {
     if (activeTab === 'liabilities' && !canViewLiabilities) setActiveTab('overview')
@@ -169,9 +198,20 @@ export default function ClientDetail({
           outstandingBalance={outstandingBalance}
           outstandingLoading={outstandingLoading}
           outstandingError={outstandingError}
-          incomeSummary={incomeSummary}
-          incomeSummaryLoading={incomeSummaryLoading}
+          submittedFigures={submittedFigures}
+          submittedFiguresLoading={submittedFiguresLoading}
           showOutstanding={canViewLiabilities}
+          onOpenLiabilities={
+            canViewLiabilities
+              ? () => {
+                  setActiveTab('liabilities')
+                }
+              : undefined
+          }
+          onOpenSubmittedFigures={() => {
+            setActiveTab('overview')
+            setScrollToSubmittedFigures(true)
+          }}
         />
 
         {clientError && !client && (
@@ -220,7 +260,7 @@ export default function ClientDetail({
               color: B.amberText,
             }}
           >
-            Open a client from the Clients list to view live HMRC ITSA status. Demo layout below
+            Open a client from the Clients list to view their details. Demo layout below
             uses sample data.
           </div>
         )}
@@ -232,6 +272,9 @@ export default function ClientDetail({
             displayNino={displayNino}
             onFirstBusiness={setFirstBusiness}
             onClientUpdated={setClient}
+            submittedFigures={submittedFigures}
+            submittedFiguresLoading={submittedFiguresLoading}
+            submittedFiguresError={submittedFiguresError}
           />
         )}
 

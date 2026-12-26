@@ -1,14 +1,17 @@
 import B from '@/styles/theme'
-import type { IncomeSummaryResponse } from '@/services/clients.service'
+import type { SubmittedFiguresResponse } from '@/services/clients.service'
+import { submittedFigureTotals } from '@/lib/submittedFiguresTotals'
 
 interface Props {
   authorised: boolean
   outstandingBalance: number | null
   outstandingLoading?: boolean
   outstandingError?: boolean
-  incomeSummary: IncomeSummaryResponse | null
-  incomeSummaryLoading: boolean
+  submittedFigures: SubmittedFiguresResponse | null
+  submittedFiguresLoading: boolean
   showOutstanding?: boolean
+  onOpenLiabilities?: () => void
+  onOpenSubmittedFigures?: () => void
 }
 
 function fmtGbp(n: number): string {
@@ -31,17 +34,19 @@ function SkeletonBar() {
   )
 }
 
-type BissState = 'idle' | 'loading' | 'no-data' | 'loaded'
+type FiguresState = 'idle' | 'loading' | 'no-data' | 'loaded'
 
-function bissStateOf(
+function figuresStateOf(
   authorised: boolean,
   loading: boolean,
-  summary: IncomeSummaryResponse | null
-): BissState {
+  figures: SubmittedFiguresResponse | null,
+): FiguresState {
   if (!authorised) return 'idle'
   if (loading) return 'loading'
-  if (summary === null) return 'idle'
-  if (summary.businesses.length === 0) return 'no-data'
+  if (figures === null) return 'idle'
+  if (figures.periods.length === 0) {
+    return 'no-data'
+  }
   return 'loaded'
 }
 
@@ -50,83 +55,93 @@ export default function MetricsStrip({
   outstandingBalance,
   outstandingLoading = false,
   outstandingError = false,
-  incomeSummary,
-  incomeSummaryLoading,
+  submittedFigures,
+  submittedFiguresLoading,
   showOutstanding = true,
+  onOpenLiabilities,
+  onOpenSubmittedFigures,
 }: Props) {
-  const bissState = bissStateOf(authorised, incomeSummaryLoading, incomeSummary)
+  const figuresState = figuresStateOf(authorised, submittedFiguresLoading, submittedFigures)
   const outstandingColor = outstandingBalance != null && outstandingBalance > 0 ? B.red : B.green
+  const totals = submittedFigures ? submittedFigureTotals(submittedFigures) : null
+  const netValue =
+    totals == null ? null : totals.netLoss > 0 ? -totals.netLoss : totals.netProfit
 
   const metrics = [
     {
-      label: `Submitted income (YTD${incomeSummary ? ` ${incomeSummary.taxYear}` : ''})`,
+      key: 'income',
+      label: `Submitted income (YTD${submittedFigures ? ` ${submittedFigures.taxYear}` : ''})`,
       value:
-        bissState === 'loaded'
-          ? fmtGbp(incomeSummary!.totalIncome)
-          : bissState === 'no-data'
+        figuresState === 'loaded'
+          ? fmtGbp(totals!.totalIncome)
+          : figuresState === 'no-data'
             ? 'No data'
             : 'N/A',
       sub:
-        bissState === 'loaded'
-          ? `${incomeSummary!.businesses.length} business${incomeSummary!.businesses.length > 1 ? 'es' : ''}`
-          : bissState === 'no-data'
+        figuresState === 'loaded'
+          ? `${submittedFigures!.periods.length} submitted figure${submittedFigures!.periods.length === 1 ? '' : 's'}`
+          : figuresState === 'no-data'
             ? 'No quarterly submissions yet'
             : authorised
               ? 'Authorised - HMRC data unavailable'
               : 'Authorise client to load',
       color: B.green,
-      accentColor: bissState === 'loaded' ? B.text : B.light,
-      loading: bissState === 'loading',
+      accentColor: figuresState === 'loaded' ? B.text : B.light,
+      loading: figuresState === 'loading',
+      onClick: onOpenSubmittedFigures,
     },
     {
+      key: 'expenses',
       label: 'Submitted expenses (YTD)',
       value:
-        bissState === 'loaded'
-          ? fmtGbp(incomeSummary!.totalExpenses)
-          : bissState === 'no-data'
+        figuresState === 'loaded'
+          ? fmtGbp(totals!.totalExpenses)
+          : figuresState === 'no-data'
             ? 'No data'
             : 'N/A',
       sub:
-        bissState === 'loaded'
+        figuresState === 'loaded'
           ? 'All business types'
-          : bissState === 'no-data'
+          : figuresState === 'no-data'
             ? 'No quarterly submissions yet'
             : authorised
               ? 'Authorised - HMRC data unavailable'
               : 'Authorise client to load',
       color: B.amber,
-      accentColor: bissState === 'loaded' ? B.text : B.light,
-      loading: bissState === 'loading',
+      accentColor: figuresState === 'loaded' ? B.text : B.light,
+      loading: figuresState === 'loading',
+      onClick: onOpenSubmittedFigures,
     },
     {
+      key: 'net',
       label: 'Net profit / loss (YTD)',
       value:
-        bissState === 'loaded'
-          ? incomeSummary!.netProfit > 0
-            ? fmtGbp(incomeSummary!.netProfit)
-            : incomeSummary!.netLoss > 0
-              ? `-${fmtGbp(incomeSummary!.netLoss)}`
-              : '£0'
-          : bissState === 'no-data'
+        figuresState === 'loaded' && netValue != null
+          ? netValue < 0
+            ? `-${fmtGbp(Math.abs(netValue))}`
+            : fmtGbp(netValue)
+          : figuresState === 'no-data'
             ? 'No data'
             : 'N/A',
       sub:
-        bissState === 'loaded'
-          ? incomeSummary!.netLoss > 0
+        figuresState === 'loaded'
+          ? totals!.netLoss > 0
             ? 'Net loss'
             : 'Net profit'
-          : bissState === 'no-data'
+          : figuresState === 'no-data'
             ? 'No quarterly submissions yet'
             : authorised
               ? 'Authorised - HMRC data unavailable'
               : 'Authorise client to load',
-      color: bissState === 'loaded' && incomeSummary!.netLoss > 0 ? B.red : B.primary,
-      accentColor: bissState === 'loaded' ? B.text : B.light,
-      loading: bissState === 'loading',
+      color: figuresState === 'loaded' && totals!.netLoss > 0 ? B.red : B.primary,
+      accentColor: figuresState === 'loaded' ? B.text : B.light,
+      loading: figuresState === 'loading',
+      onClick: onOpenSubmittedFigures,
     },
     ...(showOutstanding
       ? [
           {
+            key: 'outstanding',
             label: 'Outstanding to HMRC',
             value: outstandingBalance != null ? fmtGbp(outstandingBalance) : 'N/A',
             sub: outstandingError
@@ -147,6 +162,7 @@ export default function MetricsStrip({
                 : B.light,
             accentColor: outstandingBalance != null ? B.text : B.light,
             loading: outstandingLoading,
+            onClick: onOpenLiabilities,
           },
         ]
       : []),
@@ -161,9 +177,22 @@ export default function MetricsStrip({
         }
       `}</style>
       <div style={{ display: 'flex', gap: 12, marginBottom: 24 }}>
-        {metrics.map((m, i) => (
+        {metrics.map((m) => (
           <div
-            key={i}
+            key={m.key}
+            role={m.onClick ? 'button' : undefined}
+            tabIndex={m.onClick ? 0 : undefined}
+            onClick={m.onClick}
+            onKeyDown={
+              m.onClick
+                ? (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      m.onClick?.()
+                    }
+                  }
+                : undefined
+            }
             style={{
               flex: 1,
               background: B.white,
@@ -173,6 +202,7 @@ export default function MetricsStrip({
               boxShadow: B.cardShadow,
               position: 'relative',
               overflow: 'hidden',
+              cursor: m.onClick ? 'pointer' : 'default',
             }}
           >
             <div

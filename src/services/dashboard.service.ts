@@ -3,10 +3,14 @@ import type { PipelineStatus } from '@/lib/dashboard/pipelineStatus'
 
 export interface DashboardClientRow {
   id: string
+  /** Unique year-table/kanban key: clientId::businessId */
+  rowKey: string
+  businessId: string | null
+  businessName: string
   name: string
   invitationStatus: string
   authorisedAt: string | null
-  /** Canonical pipeline status for list / kanban / year */
+  /** Canonical pipeline status for year table / kanban */
   pipelineStatus: PipelineStatus
   /** Alias of pipelineStatus (compat) */
   status: PipelineStatus

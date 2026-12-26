@@ -4,9 +4,8 @@ import { Card, CardHeader } from '@/components/ui/card'
 import { mockClientQuarters as quarters } from '@/mocks/clients/clientDetailData'
 import { clientsService } from '@/services/clients.service'
 import type { ClientRecord, SubmittedFiguresResponse } from '@/services/clients.service'
+import { submittedFigureTotals } from '@/lib/submittedFiguresTotals'
 import axiosClient from '@/lib/api/axiosClient'
-import ItsaStatusCard from '@/features/clients/ItsaStatusCard'
-
 import BusinessesCard from '@/features/clients/BusinessesCard'
 import ObligationsCard from '@/features/clients/ObligationsCard'
 import MtdScopeNotice from '@/components/ui/MtdScopeNotice'
@@ -177,14 +176,7 @@ function ReceivedFilesCard({ clientId }: { clientId: string }) {
 function SubmissionHistoryCard() {
   return (
     <Card>
-      <CardHeader
-        title="Submission history 2025-26"
-        right={
-          <span style={{ fontSize: 11, color: B.light }}>
-            Read-only. Filed via your accounting software.
-          </span>
-        }
-      />
+      <CardHeader title="Submission history 2025-26" />
       <div style={{ padding: '16px 20px' }}>
         {quarters.map((q, i) => (
           <div key={i} style={{ display: 'flex', alignItems: 'stretch' }}>
@@ -285,7 +277,7 @@ function SubmissionHistoryCard() {
   )
 }
 
-// ── Cumulative submitted figures (BISS + period / cumulative summaries) ───────
+// ── Cumulative submitted figures ────────────────────────────────────────────
 
 function fmtGbp(n: number): string {
   return `£${n.toLocaleString('en-GB', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`
@@ -300,12 +292,24 @@ function fmtShort(d?: string): string {
   }
 }
 
-function CumulativeFiguresCard({ client }: { client: ClientRecord | null }) {
+function CumulativeFiguresCard({
+  client,
+  submittedFigures,
+  submittedFiguresLoading,
+  submittedFiguresError,
+}: {
+  client: ClientRecord | null
+  submittedFigures?: SubmittedFiguresResponse | null
+  submittedFiguresLoading?: boolean
+  submittedFiguresError?: string | null
+}) {
+  const parentProvidesFigures = submittedFigures !== undefined
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [data, setData] = useState<SubmittedFiguresResponse | null>(null)
 
   useEffect(() => {
+    if (parentProvidesFigures) return
     if (!client?.id || !client.authorisedAt) {
       setData(null)
       setError(null)
@@ -332,25 +336,31 @@ function CumulativeFiguresCard({ client }: { client: ClientRecord | null }) {
     return () => {
       cancelled = true
     }
-  }, [client?.id, client?.authorisedAt])
+  }, [client?.id, client?.authorisedAt, parentProvidesFigures])
+
+  const figures = parentProvidesFigures ? submittedFigures ?? null : data
+  const figuresLoading = parentProvidesFigures ? !!submittedFiguresLoading : loading
+  const figuresError = parentProvidesFigures ? submittedFiguresError ?? null : error
+  const totals = figures ? submittedFigureTotals(figures) : null
 
   const netDisplay =
-    data == null
+    totals == null
       ? null
-      : data.netLoss > 0
-        ? -data.netLoss
-        : data.netProfit
+      : totals.netLoss > 0
+        ? -totals.netLoss
+        : totals.netProfit
 
   return (
-    <Card>
-      <CardHeader
-        title="Cumulative submitted figures"
-        right={
-          <span style={{ fontSize: 11, color: B.light }}>
-            {data ? `Tax year ${data.taxYear} · BISS + period summaries` : 'As reported to HMRC'}
-          </span>
-        }
-      />
+    <div id="cumulative-submitted-figures">
+      <Card>
+        <CardHeader
+          title="Cumulative submitted figures"
+          right={
+            <span style={{ fontSize: 11, color: B.light }}>
+              {figures ? `Tax year ${figures.taxYear}` : 'As reported to HMRC'}
+            </span>
+          }
+        />
       <div style={{ padding: '16px 20px' }}>
         {!client?.authorisedAt && (
           <div
@@ -367,11 +377,11 @@ function CumulativeFiguresCard({ client }: { client: ClientRecord | null }) {
           </div>
         )}
 
-        {client?.authorisedAt && loading && (
+        {client?.authorisedAt && figuresLoading && (
           <p style={{ fontSize: 13, color: B.muted, margin: 0 }}>Loading submitted figures...</p>
         )}
 
-        {client?.authorisedAt && error && (
+        {client?.authorisedAt && figuresError && (
           <div
             style={{
               padding: '10px 14px',
@@ -382,11 +392,11 @@ function CumulativeFiguresCard({ client }: { client: ClientRecord | null }) {
               color: B.redText,
             }}
           >
-            {error}
+            {figuresError}
           </div>
         )}
 
-        {client?.authorisedAt && !loading && !error && data && (
+        {client?.authorisedAt && !figuresLoading && !figuresError && figures && (
           <>
             <div
               style={{
@@ -422,8 +432,8 @@ function CumulativeFiguresCard({ client }: { client: ClientRecord | null }) {
               </div>
               <div style={{ display: 'flex', gap: 24 }}>
                 {[
-                  ['Income', data.totalIncome],
-                  ['Expenses', data.totalExpenses],
+                  ['Income', totals?.totalIncome ?? 0],
+                  ['Expenses', totals?.totalExpenses ?? 0],
                 ].map(([label, value]) => (
                   <div key={label as string} style={{ textAlign: 'right' }}>
                     <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.4)' }}>{label}</div>
@@ -442,7 +452,7 @@ function CumulativeFiguresCard({ client }: { client: ClientRecord | null }) {
               </div>
             </div>
 
-            {data.periods.length === 0 ? (
+            {figures.periods.length === 0 ? (
               <div
                 style={{
                   padding: '10px 14px',
@@ -453,8 +463,7 @@ function CumulativeFiguresCard({ client }: { client: ClientRecord | null }) {
                   color: B.muted,
                 }}
               >
-                No quarterly period summaries found for this tax year yet. YTD totals above come from
-                HMRC Business Income Source Summary when available.
+                No quarterly figures found for this tax year yet.
               </div>
             ) : (
               <div style={{ overflowX: 'auto' }}>
@@ -492,7 +501,7 @@ function CumulativeFiguresCard({ client }: { client: ClientRecord | null }) {
                       {label}
                     </div>
                   ))}
-                  {data.periods.map((p, i) => (
+                  {figures.periods.map((p, i) => (
                     <div
                       key={`${p.businessId}-${p.periodId ?? i}`}
                       style={{ display: 'contents' }}
@@ -501,7 +510,7 @@ function CumulativeFiguresCard({ client }: { client: ClientRecord | null }) {
                         style={{
                           padding: '10px 0',
                           borderBottom:
-                            i < data.periods.length - 1 ? `1px solid ${B.borderLight}` : 'none',
+                            i < figures.periods.length - 1 ? `1px solid ${B.borderLight}` : 'none',
                         }}
                       >
                         <div style={{ fontSize: 13, fontWeight: 700, color: B.text }}>
@@ -534,7 +543,7 @@ function CumulativeFiguresCard({ client }: { client: ClientRecord | null }) {
                           textAlign: 'right',
                           fontVariantNumeric: 'tabular-nums',
                           borderBottom:
-                            i < data.periods.length - 1 ? `1px solid ${B.borderLight}` : 'none',
+                            i < figures.periods.length - 1 ? `1px solid ${B.borderLight}` : 'none',
                         }}
                       >
                         {fmtGbp(p.income)}
@@ -548,7 +557,7 @@ function CumulativeFiguresCard({ client }: { client: ClientRecord | null }) {
                           textAlign: 'right',
                           fontVariantNumeric: 'tabular-nums',
                           borderBottom:
-                            i < data.periods.length - 1 ? `1px solid ${B.borderLight}` : 'none',
+                            i < figures.periods.length - 1 ? `1px solid ${B.borderLight}` : 'none',
                         }}
                       >
                         {fmtGbp(p.expenses)}
@@ -562,7 +571,7 @@ function CumulativeFiguresCard({ client }: { client: ClientRecord | null }) {
                           textAlign: 'right',
                           fontVariantNumeric: 'tabular-nums',
                           borderBottom:
-                            i < data.periods.length - 1 ? `1px solid ${B.borderLight}` : 'none',
+                            i < figures.periods.length - 1 ? `1px solid ${B.borderLight}` : 'none',
                         }}
                       >
                         {p.net < 0 ? `-${fmtGbp(Math.abs(p.net))}` : fmtGbp(p.net)}
@@ -575,7 +584,8 @@ function CumulativeFiguresCard({ client }: { client: ClientRecord | null }) {
           </>
         )}
       </div>
-    </Card>
+      </Card>
+    </div>
   )
 }
 
@@ -979,6 +989,9 @@ interface OverviewTabProps {
   displayNino: string
   onFirstBusiness: (b: BusinessListItem | null) => void
   onClientUpdated?: (client: ClientRecord) => void
+  submittedFigures?: SubmittedFiguresResponse | null
+  submittedFiguresLoading?: boolean
+  submittedFiguresError?: string | null
 }
 
 export default function OverviewTab({
@@ -987,6 +1000,9 @@ export default function OverviewTab({
   displayNino,
   onFirstBusiness,
   onClientUpdated,
+  submittedFigures,
+  submittedFiguresLoading,
+  submittedFiguresError,
 }: OverviewTabProps) {
   const [hmrcBusinesses, setHmrcBusinesses] = useState<BusinessListItem[]>([])
 
@@ -995,7 +1011,6 @@ export default function OverviewTab({
       {/* Left column */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
         <MtdScopeNotice />
-        {client && <ItsaStatusCard client={client} />}
         {client && (
           <BusinessesCard
             client={client}
@@ -1007,7 +1022,12 @@ export default function OverviewTab({
 
         {(!client || !client.authorisedAt) && <SubmissionHistoryCard />}
 
-        <CumulativeFiguresCard client={client} />
+        <CumulativeFiguresCard
+          client={client}
+          submittedFigures={submittedFigures}
+          submittedFiguresLoading={submittedFiguresLoading}
+          submittedFiguresError={submittedFiguresError}
+        />
       </div>
 
       {/* Right column */}

@@ -1,7 +1,6 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import TypePills from '@/components/common/typePills'
 import { matchesTypeFilter } from '@/lib/helpers/clientType'
 import B from '@/styles/theme'
 import Link from 'next/link'
@@ -40,7 +39,6 @@ const PIPELINE_TIPS: Record<PipelineStatus, string> = {
 }
 import {
   BoardViewIcon,
-  CalendarIcon,
   CheckIcon,
   ChevronDownIcon,
   ExportIcon,
@@ -50,7 +48,6 @@ import {
   RefreshIcon,
   SendIcon,
   UsersIcon,
-  YearViewIcon,
 } from '@/components/ui/icons'
 
 function timeOfDayGreeting(): string {
@@ -288,10 +285,9 @@ const FilterSelect = ({
 
 export default function Dashboard({ navigate = () => {} }: { navigate?: (route: string) => void }) {
   const router = useRouter()
-  const [view, setView] = useState('list')
+  const [view, setView] = useState('year')
   const [statusFilter, setStatusFilter] = useState('all')
   const [typeFilter, setTypeFilter] = useState('all')
-  const [quarterFilter, setQuarterFilter] = useState('all')
   const [activeMetric, setActiveMetric] = useState<string | null>(null)
   const [summary, setSummary] = useState<DashboardSummary | null>(null)
   const [loading, setLoading] = useState(true)
@@ -332,11 +328,12 @@ export default function Dashboard({ navigate = () => {} }: { navigate?: (route: 
   const filtered = clients.filter((c) => {
     const pipeline = pipelineOf(c)
     if (statusFilter !== 'all' && pipeline !== statusFilter) return false
-    if (quarterFilter !== 'all') {
-      const qStatus = c[quarterFilter.toLowerCase() as 'q1' | 'q2' | 'q3' | 'q4']
-      if (qStatus === 'N/A') return false
+    if (typeFilter === 'both') {
+      const clientTypes = clients.filter((row) => row.id === c.id).flatMap((row) => row.type)
+      if (!matchesTypeFilter(clientTypes, 'both')) return false
+    } else if (!matchesTypeFilter(c.type, typeFilter)) {
+      return false
     }
-    if (!matchesTypeFilter(c.type, typeFilter)) return false
     return true
   })
 
@@ -515,7 +512,7 @@ export default function Dashboard({ navigate = () => {} }: { navigate?: (route: 
       )}
 
       <div style={{ padding: '0 24px 24px', flex: 1 }}>
-        {/* Metric cards - pipeline counts (same vocabulary as list / kanban / year) */}
+        {/* Metric cards - pipeline counts (same vocabulary as year table / kanban) */}
         <div style={{ display: 'flex', gap: 14, marginBottom: 18 }}>
           <MetricCard
             label="Pending invites"
@@ -604,25 +601,11 @@ export default function Dashboard({ navigate = () => {} }: { navigate?: (route: 
               <option value="Prop">UK Property</option>
               <option value="both">Both income types</option>
             </FilterSelect>
-            {view === 'list' && (
-              <FilterSelect
-                ariaLabel="Filter by quarter"
-                value={quarterFilter}
-                onChange={setQuarterFilter}
-                icon={<CalendarIcon />}
-              >
-                <option value="all">All quarters</option>
-                <option value="Q1">Q1</option>
-                <option value="Q2">Q2</option>
-                <option value="Q3">Q3</option>
-                <option value="Q4">Q4</option>
-              </FilterSelect>
-            )}
             <span style={{ fontSize: 13, color: B.light, marginLeft: 4 }}>
               {loading
                 ? 'Loading...'
                 : isStaff
-                  ? `${filtered.length} assigned client${filtered.length !== 1 ? 's' : ''}`
+                  ? `${filtered.length} assigned`
                   : `${filtered.length} of ${clients.length}`}
             </span>
           </div>
@@ -649,22 +632,16 @@ export default function Dashboard({ navigate = () => {} }: { navigate?: (route: 
             <div style={{ display: 'flex' }}>
               {[
                 {
-                  k: 'list',
+                  k: 'year',
                   label: 'List view',
-                  tip: 'Scan all clients in a table',
+                  tip: 'Scan all businesses and their quarters',
                   Icon: ListViewIcon,
                 },
                 {
                   k: 'kanban',
                   label: 'Kanban view',
-                  tip: 'See clients by pipeline stage',
+                  tip: 'See businesses by pipeline stage',
                   Icon: BoardViewIcon,
-                },
-                {
-                  k: 'year',
-                  label: 'Year view',
-                  tip: 'Quarter status across the tax year',
-                  Icon: YearViewIcon,
                 },
               ].map((v, i, arr) => {
                 const isActive = view === v.k
@@ -673,7 +650,6 @@ export default function Dashboard({ navigate = () => {} }: { navigate?: (route: 
                     <button
                       onClick={() => {
                         setView(v.k)
-                        if (v.k !== 'list') setQuarterFilter('all')
                       }}
                       aria-pressed={isActive}
                       aria-label={v.label}
@@ -704,14 +680,14 @@ export default function Dashboard({ navigate = () => {} }: { navigate?: (route: 
           </div>
         </div>
 
-        {/* LIST VIEW */}
-        {view === 'list' && (
+        {/* YEAR TABLE - shown with the list icon */}
+        {view === 'year' && (
           <div
             style={{
               background: B.white,
               borderRadius: '0 0 12px 12px',
-              border: `1px solid ${B.borderLight}`,
-              boxShadow: '0 1px 2px rgba(15,23,42,0.04), 0 1px 3px rgba(15,23,42,0.05)',
+              border: `1px solid ${B.border}`,
+              boxShadow: B.cardShadow,
               overflow: 'hidden',
             }}
           >
@@ -720,170 +696,210 @@ export default function Dashboard({ navigate = () => {} }: { navigate?: (route: 
                 Loading clients...
               </div>
             ) : (
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
-                <thead>
-                  <tr style={{ borderBottom: `1px solid ${B.borderLight}`, background: B.white }}>
-                    {['Client', 'Type', 'Quarter', 'Deadline', 'Status', 'Last chase', ''].map(
-                      (h, i) => (
+              <>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+                  <thead>
+                    <tr style={{ borderBottom: `1px solid ${B.border}` }}>
+                      {['Client', 'Q1', 'Q2', 'Q3', 'Q4', 'Final dec.', 'Overall'].map((h, i) => (
                         <th
                           key={i}
                           style={{
-                            padding: '13px 16px',
-                            textAlign: 'left',
-                            fontSize: 11.5,
+                            padding: '11px 16px',
+                            textAlign: i >= 1 ? 'center' : 'left',
+                            fontSize: 12,
                             fontWeight: 700,
-                            color: B.light,
-                            letterSpacing: '0.06em',
+                            color: B.muted,
+                            letterSpacing: '0.04em',
                             textTransform: 'uppercase',
                           }}
                         >
                           {h}
                         </th>
-                      )
-                    )}
-                  </tr>
-                </thead>
-                <tbody>
-                  {filtered.length === 0 ? (
-                    <tr>
-                      <td colSpan={7} style={{ padding: '44px 16px 52px' }}>
-                        <div
-                          style={{
-                            display: 'flex',
-                            flexDirection: 'column',
-                            alignItems: 'center',
-                            textAlign: 'center',
-                          }}
-                        >
-                          <EmptyStateIllustration />
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filtered.length === 0 ? (
+                      <tr>
+                        <td colSpan={7} style={{ padding: '44px 16px 52px' }}>
                           <div
                             style={{
-                              fontSize: 15,
-                              fontWeight: 700,
-                              color: B.text,
-                              marginTop: 10,
+                              display: 'flex',
+                              flexDirection: 'column',
+                              alignItems: 'center',
+                              textAlign: 'center',
                             }}
                           >
-                            {clients.length === 0 && isStaff
-                              ? 'No clients assigned to you yet.'
-                              : 'No clients match the current filter.'}
+                            <EmptyStateIllustration />
+                            <div
+                              style={{
+                                fontSize: 15,
+                                fontWeight: 700,
+                                color: B.text,
+                                marginTop: 10,
+                              }}
+                            >
+                              {clients.length === 0 && isStaff
+                                ? 'No clients assigned to you yet.'
+                                : 'No clients match the current filter.'}
+                            </div>
+                            <div style={{ fontSize: 13.5, color: B.muted, marginTop: 6 }}>
+                              {isStaff
+                                ? 'Try adjusting your filters, or wait until a client is assigned to you.'
+                                : 'Try adjusting your filters or add a new client to get started.'}
+                            </div>
+                            {canAddClients && (
+                              <button
+                                onClick={() => navigate('add-client')}
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: 8,
+                                  marginTop: 18,
+                                  padding: '10px 18px',
+                                  borderRadius: 8,
+                                  border: 'none',
+                                  background: B.primary,
+                                  boxShadow: '0 1px 2px rgba(14,165,201,0.28)',
+                                  color: '#fff',
+                                  fontSize: 13.5,
+                                  fontWeight: 600,
+                                  fontFamily: 'inherit',
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                <PlusIcon />
+                                Add your first client
+                              </button>
+                            )}
                           </div>
-                          <div style={{ fontSize: 13.5, color: B.muted, marginTop: 6 }}>
-                            {isStaff
-                              ? 'Try adjusting your filters, or wait until a client is assigned to you.'
-                              : 'Try adjusting your filters or add a new client to get started.'}
-                          </div>
-                          {canAddClients && (
-                          <button
-                            onClick={() => navigate('add-client')}
+                        </td>
+                      </tr>
+                    ) : (
+                      filtered.map((c, i) => {
+                        const qs = [c.q1, c.q2, c.q3, c.q4]
+                        return (
+                          <tr
+                            key={c.rowKey || `${c.id}::${c.businessId ?? ''}`}
+                            onClick={() => goToClient(c.id)}
                             style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: 8,
-                              marginTop: 18,
-                              padding: '10px 18px',
-                              borderRadius: 8,
-                              border: 'none',
-                              background: B.primary,
-                              boxShadow: '0 1px 2px rgba(14,165,201,0.28)',
-                              color: '#fff',
-                              fontSize: 13.5,
-                              fontWeight: 600,
-                              fontFamily: 'inherit',
+                              borderBottom: `1px solid ${B.borderLight}`,
+                              background: i % 2 === 1 ? '#FAFBFC' : 'transparent',
                               cursor: 'pointer',
                             }}
                           >
-                            <PlusIcon />
-                            Add your first client
-                          </button>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  ) : (
-                    filtered.map((c, i) => (
-                      <tr
-                        key={c.id}
-                        onClick={() => goToClient(c.id)}
-                        style={{
-                          borderBottom: `1px solid ${B.borderLight}`,
-                          cursor: 'pointer',
-                          background: i % 2 === 1 ? '#FAFBFC' : 'transparent',
-                        }}
-                      >
-                        <td style={{ padding: '12px 16px' }}>
-                          <div style={{ fontWeight: 600 }}>{c.name}</div>
-                        </td>
-                        <td style={{ padding: '12px 16px' }}>
-                          <TypePills types={c.type} compact />
-                        </td>
-                        <td style={{ padding: '12px 16px', fontWeight: 600 }}>
-                          {c.authorisedAt ? c.quarter : 'N/A'}
-                        </td>
-                        <td style={{ padding: '12px 16px' }}>
-                          <div>{c.deadline}</div>
-                          {c.daysLeft < 0 && (
-                            <div style={{ fontSize: 12, color: B.red, fontWeight: 600 }}>
-                              {Math.abs(c.daysLeft)}d overdue
-                            </div>
-                          )}
-                          {c.daysLeft > 0 && (
-                            <div style={{ fontSize: 12, color: B.light }}>{c.daysLeft}d left</div>
-                          )}
-                        </td>
-                        <td style={{ padding: '12px 16px' }}>
-                          <PipelineBadge status={pipelineOf(c)} />
-                        </td>
-                        <td style={{ padding: '12px 16px' }}>
-                          <span style={{ color: B.muted, fontSize: 13 }}>{c.chase}</span>
-                        </td>
-                        <td style={{ padding: '12px 16px' }}>
-                          {canAddClients && pipelineOf(c) === 'pending-invite' && (
-                            <button
-                              style={{
-                                padding: '5px 14px',
-                                borderRadius: 6,
-                                border: `1px solid ${B.border}`,
-                                background: 'transparent',
-                                color: B.muted,
-                                fontSize: 12,
-                                cursor: 'pointer',
-                              }}
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                goToClient(c.id)
-                              }}
-                            >
-                              Resend
-                            </button>
-                          )}
-                          {canChase &&
-                            (pipelineOf(c) === 'not-started' || pipelineOf(c) === 'chased') && (
-                            <button
-                              style={{
-                                padding: '5px 14px',
-                                borderRadius: 6,
-                                border: 'none',
-                                background: pipelineOf(c) === 'not-started' ? B.primary : B.navy,
-                                color: '#fff',
-                                fontSize: 12,
-                                fontWeight: 600,
-                                cursor: 'pointer',
-                              }}
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                navigate('chase')
-                              }}
-                            >
-                              {pipelineOf(c) === 'chased' ? 'Chase again' : 'Chase'}
-                            </button>
-                          )}
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
+                            <td style={{ padding: '12px 16px' }}>
+                              <div style={{ fontWeight: 600 }}>{c.name}</div>
+                              {c.businessName ? (
+                                <div style={{ fontSize: 12, color: B.muted, marginTop: 2 }}>
+                                  {c.businessName}
+                                </div>
+                              ) : null}
+                            </td>
+                            {qs.map((q, qi) => (
+                              <td key={qi} style={{ padding: '12px 16px', textAlign: 'center' }}>
+                                <div
+                                  style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    width: 28,
+                                    height: 28,
+                                    borderRadius: 14,
+                                    background:
+                                      q === 'filed'
+                                        ? B.greenBg
+                                        : q === 'overdue'
+                                          ? B.redBg
+                                          : q === 'ready'
+                                            ? `${B.primary}18`
+                                            : q === 'N/A'
+                                              ? B.surface
+                                              : B.surface,
+                                    border: `1px solid ${q === 'filed' ? '#A7F3D0' : q === 'overdue' ? '#FECACA' : q === 'ready' ? '#BAE6FD' : B.borderLight}`,
+                                  }}
+                                >
+                                  <span
+                                    style={{
+                                      fontSize: 11,
+                                      fontWeight: 700,
+                                      color:
+                                        q === 'filed'
+                                          ? B.greenText
+                                          : q === 'overdue'
+                                            ? B.redText
+                                            : q === 'ready'
+                                              ? B.primary
+                                              : B.light,
+                                    }}
+                                  >
+                                    {q === 'filed'
+                                      ? '✓'
+                                      : q === 'overdue'
+                                        ? '!'
+                                        : q === 'ready'
+                                          ? '●'
+                                          : q === 'N/A'
+                                            ? '–'
+                                            : '○'}
+                                  </span>
+                                </div>
+                              </td>
+                            ))}
+                            <td style={{ padding: '12px 16px', textAlign: 'center' }}>
+                              <div
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  width: 28,
+                                  height: 28,
+                                  borderRadius: 14,
+                                  background: B.surface,
+                                  border: `1px solid ${B.borderLight}`,
+                                }}
+                              >
+                                <span style={{ fontSize: 11, color: B.light }}>○</span>
+                              </div>
+                            </td>
+                            <td style={{ padding: '12px 16px', textAlign: 'center' }}>
+                              <PipelineBadge status={pipelineOf(c)} />
+                            </td>
+                          </tr>
+                        )
+                      })
+                    )}
+                  </tbody>
+                </table>
+                <div
+                  style={{
+                    padding: '10px 20px',
+                    borderTop: `1px solid ${B.border}`,
+                    display: 'flex',
+                    gap: 16,
+                    fontSize: 12,
+                    color: B.muted,
+                  }}
+                >
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                    <div style={{ width: 10, height: 10, borderRadius: 5, background: B.green }} />{' '}
+                    Submitted (Q cell)
+                  </span>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                    <div style={{ width: 10, height: 10, borderRadius: 5, background: B.primary }} />{' '}
+                    In progress
+                  </span>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                    <div style={{ width: 10, height: 10, borderRadius: 5, background: B.light }} />{' '}
+                    Pending
+                  </span>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                    <div style={{ width: 10, height: 10, borderRadius: 5, background: B.red }} />{' '}
+                    Overdue
+                  </span>
+                  <span style={{ color: B.muted }}>Overall = pipeline status</span>
+                </div>
+              </>
             )}
           </div>
         )}
@@ -957,7 +973,7 @@ export default function Dashboard({ navigate = () => {} }: { navigate?: (route: 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                       {colClients.map((c) => (
                         <div
-                          key={c.id}
+                          key={c.rowKey || `${c.id}::${c.businessId ?? ''}`}
                           onClick={() => goToClient(c.id)}
                           style={{
                             background: B.white,
@@ -976,8 +992,15 @@ export default function Dashboard({ navigate = () => {} }: { navigate?: (route: 
                               gap: 6,
                             }}
                           >
-                            <div style={{ fontWeight: 600, fontSize: 13, lineHeight: 1.3 }}>
-                              {c.name}
+                            <div>
+                              <div style={{ fontWeight: 600, fontSize: 13, lineHeight: 1.3 }}>
+                                {c.name}
+                              </div>
+                              {c.businessName ? (
+                                <div style={{ fontSize: 12, color: B.muted, marginTop: 2 }}>
+                                  {c.businessName}
+                                </div>
+                              ) : null}
                             </div>
                             <PipelineBadge status={pipelineOf(c)} />
                           </div>
@@ -1014,157 +1037,6 @@ export default function Dashboard({ navigate = () => {} }: { navigate?: (route: 
                   </div>
                 )
               })}
-            </div>
-          </div>
-        )}
-
-        {/* YEAR VIEW */}
-        {view === 'year' && (
-          <div
-            style={{
-              background: B.white,
-              borderRadius: '0 0 12px 12px',
-              border: `1px solid ${B.border}`,
-              boxShadow: B.cardShadow,
-              overflow: 'hidden',
-            }}
-          >
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
-              <thead>
-                <tr style={{ borderBottom: `1px solid ${B.border}` }}>
-                  {['Client', 'Q1', 'Q2', 'Q3', 'Q4', 'Final dec.', 'Overall'].map((h, i) => (
-                    <th
-                      key={i}
-                      style={{
-                        padding: '11px 16px',
-                        textAlign: i >= 1 ? 'center' : 'left',
-                        fontSize: 12,
-                        fontWeight: 700,
-                        color: B.muted,
-                        letterSpacing: '0.04em',
-                        textTransform: 'uppercase',
-                      }}
-                    >
-                      {h}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map((c, i) => {
-                    const qs = [c.q1, c.q2, c.q3, c.q4]
-                    return (
-                      <tr
-                        key={c.id}
-                        onClick={() => goToClient(c.id)}
-                        style={{
-                          borderBottom: `1px solid ${B.borderLight}`,
-                          background: i % 2 === 1 ? '#FAFBFC' : 'transparent',
-                          cursor: 'pointer',
-                        }}
-                      >
-                        <td style={{ padding: '12px 16px', fontWeight: 600 }}>{c.name}</td>
-                        {qs.map((q, qi) => (
-                          <td key={qi} style={{ padding: '12px 16px', textAlign: 'center' }}>
-                            <div
-                              style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                width: 28,
-                                height: 28,
-                                borderRadius: 14,
-                                background:
-                                  q === 'filed'
-                                    ? B.greenBg
-                                    : q === 'overdue'
-                                      ? B.redBg
-                                      : q === 'ready'
-                                        ? `${B.primary}18`
-                                        : q === 'N/A'
-                                          ? B.surface
-                                          : B.surface,
-                                border: `1px solid ${q === 'filed' ? '#A7F3D0' : q === 'overdue' ? '#FECACA' : q === 'ready' ? '#BAE6FD' : B.borderLight}`,
-                              }}
-                            >
-                              <span
-                                style={{
-                                  fontSize: 11,
-                                  fontWeight: 700,
-                                  color:
-                                    q === 'filed'
-                                      ? B.greenText
-                                      : q === 'overdue'
-                                        ? B.redText
-                                        : q === 'ready'
-                                          ? B.primary
-                                          : B.light,
-                                }}
-                              >
-                                {q === 'filed'
-                                  ? '✓'
-                                  : q === 'overdue'
-                                    ? '!'
-                                    : q === 'ready'
-                                      ? '●'
-                                      : q === 'N/A'
-                                        ? '–'
-                                        : '○'}
-                              </span>
-                            </div>
-                          </td>
-                        ))}
-                        <td style={{ padding: '12px 16px', textAlign: 'center' }}>
-                          <div
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              width: 28,
-                              height: 28,
-                              borderRadius: 14,
-                              background: B.surface,
-                              border: `1px solid ${B.borderLight}`,
-                            }}
-                          >
-                            <span style={{ fontSize: 11, color: B.light }}>○</span>
-                          </div>
-                        </td>
-                        <td style={{ padding: '12px 16px', textAlign: 'center' }}>
-                          <PipelineBadge status={pipelineOf(c)} />
-                        </td>
-                      </tr>
-                    )
-                  })}
-              </tbody>
-            </table>
-            <div
-              style={{
-                padding: '10px 20px',
-                borderTop: `1px solid ${B.border}`,
-                display: 'flex',
-                gap: 16,
-                fontSize: 12,
-                color: B.muted,
-              }}
-            >
-              <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                <div style={{ width: 10, height: 10, borderRadius: 5, background: B.green }} />{' '}
-                Submitted (Q cell)
-              </span>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                <div style={{ width: 10, height: 10, borderRadius: 5, background: B.primary }} />{' '}
-                In progress
-              </span>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                <div style={{ width: 10, height: 10, borderRadius: 5, background: B.light }} />{' '}
-                Pending
-              </span>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                <div style={{ width: 10, height: 10, borderRadius: 5, background: B.red }} />{' '}
-                Overdue
-              </span>
-              <span style={{ color: B.muted }}>Overall = pipeline status</span>
             </div>
           </div>
         )}

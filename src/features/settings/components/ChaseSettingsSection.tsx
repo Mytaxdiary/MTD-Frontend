@@ -107,7 +107,7 @@ export default function ChaseSettingsSection() {
               on={settings.autoChaseEnabled}
               onChange={(v) => setSettings((s) => ({ ...s, autoChaseEnabled: v }))}
               label="Send automatic chase emails"
-              hint="When on, the daily job can send chases for this firm. When off, agents can still send chases by hand from Chase manager."
+              hint="When on, automatic chases can go out. Additional chases can be sent manually from Chase manager."
             />
 
             <div style={{ marginTop: 16 }}>
@@ -157,8 +157,7 @@ export default function ChaseSettingsSection() {
                 lineHeight: 1.45,
               }}
             >
-              Automatic chase only goes to clients set to auto. Clients start as manual, and you can
-              still send those chases by hand from Chase manager.
+              Clients default to manual. Additional chases can be sent manually from Chase manager.
             </div>
 
             {error && <div style={{ fontSize: 13, color: B.redText, marginTop: 10 }}>{error}</div>}
