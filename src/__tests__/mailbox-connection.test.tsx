@@ -39,7 +39,9 @@ describe('firm mailbox connection', () => {
 
     expect(screen.getByRole('button', { name: 'Connect Outlook' })).toBeInTheDocument()
     expect(
-      screen.getByText(/Client emails are not sent from My Tax Diary/i),
+      screen.getByText(
+        /chase, invitation, and portal emails to clients send from that address/i,
+      ),
     ).toBeInTheDocument()
     expect(screen.queryByText(/fall back/i)).not.toBeInTheDocument()
   })

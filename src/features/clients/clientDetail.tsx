@@ -143,7 +143,7 @@ export default function ClientDetail({
       }
       setScrollToSubmittedFigures(false)
     }
-    frame = window.requestAnimationFrame(tryScroll)
+    tryScroll()
     return () => window.cancelAnimationFrame(frame)
   }, [scrollToSubmittedFigures, activeTab, submittedFiguresLoading])
 

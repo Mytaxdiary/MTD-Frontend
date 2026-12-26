@@ -142,8 +142,8 @@ describe('client profile figures', () => {
 
     await waitFor(() => {
       expect(screen.getByText('Cumulative submitted figures')).toBeInTheDocument()
+      expect(Element.prototype.scrollIntoView).toHaveBeenCalled()
     })
-    expect(Element.prototype.scrollIntoView).toHaveBeenCalled()
   })
 
   it('hides outstanding to HMRC when staff cannot view liabilities', async () => {
