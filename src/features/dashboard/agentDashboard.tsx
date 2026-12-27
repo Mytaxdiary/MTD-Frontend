@@ -9,6 +9,7 @@ import { usePermissions } from '@/hooks/usePermissions'
 import { getTrialRemaining } from '@/lib/billing/trialRemaining'
 import dashboardService, {
   type DashboardClientRow,
+  type DashboardQuarterKey,
   type DashboardSummary,
 } from '@/services/dashboard.service'
 import EmptyStateIllustration from '@/components/ui/EmptyStateIllustration'
@@ -39,6 +40,7 @@ const PIPELINE_TIPS: Record<PipelineStatus, string> = {
 }
 import {
   BoardViewIcon,
+  CalendarIcon,
   CheckIcon,
   ChevronDownIcon,
   ExportIcon,
@@ -99,6 +101,26 @@ function pipelineOf(c: DashboardClientRow): PipelineStatus {
   if (c.status && isPipelineStatus(c.status)) return c.status
   if (c.stage && isPipelineStatus(c.stage)) return c.stage
   return 'not-started'
+}
+
+function quarterKeyOf(filter: string): DashboardQuarterKey | null {
+  if (filter === 'Q1' || filter === 'Q2' || filter === 'Q3' || filter === 'Q4') {
+    return filter.toLowerCase() as DashboardQuarterKey
+  }
+  return null
+}
+
+function pipelineForView(c: DashboardClientRow, quarterFilter: string): PipelineStatus {
+  const key = quarterKeyOf(quarterFilter)
+  const fromQuarter = key ? c.quarterPipeline?.[key] : undefined
+  if (fromQuarter && isPipelineStatus(fromQuarter)) return fromQuarter
+  return pipelineOf(c)
+}
+
+function daysLeftForView(c: DashboardClientRow, quarterFilter: string): number {
+  const key = quarterKeyOf(quarterFilter)
+  if (key && typeof c.quarterDaysLeft?.[key] === 'number') return c.quarterDaysLeft[key]
+  return c.daysLeft
 }
 
 const PipelineBadge = ({ status }: { status: string }) => {
@@ -288,6 +310,7 @@ export default function Dashboard({ navigate = () => {} }: { navigate?: (route: 
   const [view, setView] = useState('year')
   const [statusFilter, setStatusFilter] = useState('all')
   const [typeFilter, setTypeFilter] = useState('all')
+  const [quarterFilter, setQuarterFilter] = useState('all')
   const [activeMetric, setActiveMetric] = useState<string | null>(null)
   const [summary, setSummary] = useState<DashboardSummary | null>(null)
   const [loading, setLoading] = useState(true)
@@ -326,7 +349,7 @@ export default function Dashboard({ navigate = () => {} }: { navigate?: (route: 
   }
 
   const filtered = clients.filter((c) => {
-    const pipeline = pipelineOf(c)
+    const pipeline = pipelineForView(c, quarterFilter)
     if (statusFilter !== 'all' && pipeline !== statusFilter) return false
     if (typeFilter === 'both') {
       const clientTypes = clients.filter((row) => row.id === c.id).flatMap((row) => row.type)
@@ -337,10 +360,16 @@ export default function Dashboard({ navigate = () => {} }: { navigate?: (route: 
     return true
   })
 
-  const pendingInvites = summary?.metrics.pendingInvites ?? 0
-  const notStartedCount = summary?.metrics.notStarted ?? 0
-  const chasedCount = summary?.metrics.chased ?? 0
-  const submittedCount = summary?.metrics.submitted ?? 0
+  const pendingInvites = clients.filter(
+    (c) => pipelineForView(c, quarterFilter) === 'pending-invite',
+  ).length
+  const notStartedCount = clients.filter(
+    (c) => pipelineForView(c, quarterFilter) === 'not-started',
+  ).length
+  const chasedCount = clients.filter((c) => pipelineForView(c, quarterFilter) === 'chased').length
+  const submittedCount = clients.filter(
+    (c) => pipelineForView(c, quarterFilter) === 'submitted',
+  ).length
 
   const goToClient = (id: string) => router.push(`/clients/detail?id=${id}`)
 
@@ -600,6 +629,21 @@ export default function Dashboard({ navigate = () => {} }: { navigate?: (route: 
               <option value="SE">Self-employment</option>
               <option value="Prop">UK Property</option>
               <option value="both">Both income types</option>
+            </FilterSelect>
+            <FilterSelect
+              ariaLabel="Filter by quarter"
+              value={quarterFilter}
+              onChange={(v) => {
+                setQuarterFilter(v)
+                setActiveMetric(null)
+              }}
+              icon={<CalendarIcon />}
+            >
+              <option value="all">All quarters</option>
+              <option value="Q1">Q1</option>
+              <option value="Q2">Q2</option>
+              <option value="Q3">Q3</option>
+              <option value="Q4">Q4</option>
             </FilterSelect>
             <span style={{ fontSize: 13, color: B.light, marginLeft: 4 }}>
               {loading
@@ -863,7 +907,7 @@ export default function Dashboard({ navigate = () => {} }: { navigate?: (route: 
                               </div>
                             </td>
                             <td style={{ padding: '12px 16px', textAlign: 'center' }}>
-                              <PipelineBadge status={pipelineOf(c)} />
+                              <PipelineBadge status={pipelineForView(c, quarterFilter)} />
                             </td>
                           </tr>
                         )
@@ -925,7 +969,9 @@ export default function Dashboard({ navigate = () => {} }: { navigate?: (route: 
               }}
             >
               {PIPELINE_KANBAN_COLS.map((col) => {
-                const colClients = filtered.filter((c) => pipelineOf(c) === col.key)
+                const colClients = filtered.filter(
+                  (c) => pipelineForView(c, quarterFilter) === col.key,
+                )
                 return (
                   <div
                     key={col.key}
@@ -1002,7 +1048,7 @@ export default function Dashboard({ navigate = () => {} }: { navigate?: (route: 
                                 </div>
                               ) : null}
                             </div>
-                            <PipelineBadge status={pipelineOf(c)} />
+                            <PipelineBadge status={pipelineForView(c, quarterFilter)} />
                           </div>
                           <div
                             style={{
@@ -1020,14 +1066,16 @@ export default function Dashboard({ navigate = () => {} }: { navigate?: (route: 
                               <QDot status={c.q3} />
                               <QDot status={c.q4} />
                             </div>
-                            {c.daysLeft < 0 && (
+                            {pipelineForView(c, quarterFilter) !== 'submitted' &&
+                              daysLeftForView(c, quarterFilter) < 0 && (
                               <span style={{ fontSize: 11, fontWeight: 600, color: B.red }}>
-                                {Math.abs(c.daysLeft)}d late
+                                {Math.abs(daysLeftForView(c, quarterFilter))}d late
                               </span>
                             )}
-                            {c.daysLeft > 0 && (
+                            {pipelineForView(c, quarterFilter) !== 'submitted' &&
+                              daysLeftForView(c, quarterFilter) > 0 && (
                               <span style={{ fontSize: 11, color: B.light }}>
-                                {c.daysLeft}d left
+                                {daysLeftForView(c, quarterFilter)}d left
                               </span>
                             )}
                           </div>

@@ -33,7 +33,7 @@ export default function SSOPlaceholder({
   const hint =
     mode === 'register'
       ? 'Create your firm with Google in one click. You can finish firm details after signup.'
-      : 'New firms, existing users, and invited staff can use Google.'
+      : ''
 
   return (
     <>

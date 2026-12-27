@@ -1,6 +1,8 @@
 import axiosClient from '@/lib/api/axiosClient'
 import type { PipelineStatus } from '@/lib/dashboard/pipelineStatus'
 
+export type DashboardQuarterKey = 'q1' | 'q2' | 'q3' | 'q4'
+
 export interface DashboardClientRow {
   id: string
   /** Unique year-table/kanban key: clientId::businessId */
@@ -28,6 +30,8 @@ export interface DashboardClientRow {
   q2: string
   q3: string
   q4: string
+  quarterPipeline?: Record<DashboardQuarterKey, PipelineStatus>
+  quarterDaysLeft?: Record<DashboardQuarterKey, number>
 }
 
 export interface DashboardSummary {
