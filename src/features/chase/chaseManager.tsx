@@ -1410,7 +1410,6 @@ function ClientTable({
                     {c.quarter}
                   </span>
                 )}
-                <span style={{ color: B.muted, fontSize: 13, marginLeft: 8 }}>{c.business}</span>
               </div>
               <ResponseBadge status={c.status} />
             </div>

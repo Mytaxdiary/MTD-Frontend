@@ -3,9 +3,9 @@ import { captureEvent } from '@/lib/analytics/posthog'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
-/** Shape returned by GET /chase/clients - one row per business × open quarter */
+/** Shape returned by GET /chase/clients - one row per business current open quarter */
 export interface ChaseClientRecord {
-  /** Unique row key: clientId::businessId::periodStartDate */
+  /** Unique row key: clientId::businessId::periodEndDate */
   rowKey: string
   id: string
   businessId: string | null

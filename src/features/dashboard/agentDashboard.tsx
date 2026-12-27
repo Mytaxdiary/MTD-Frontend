@@ -123,6 +123,59 @@ function daysLeftForView(c: DashboardClientRow, quarterFilter: string): number {
   return c.daysLeft
 }
 
+function matchesDashboardType(
+  row: DashboardClientRow,
+  clients: DashboardClientRow[],
+  typeFilter: string,
+): boolean {
+  if (typeFilter === 'both') {
+    const clientTypes = clients.filter((item) => item.id === row.id).flatMap((item) => item.type)
+    return matchesTypeFilter(clientTypes, 'both')
+  }
+  return matchesTypeFilter(row.type, typeFilter)
+}
+
+const QUARTER_CELL_LABELS: Record<string, string> = {
+  filed: 'Submitted',
+  ready: 'In progress',
+  pending: 'Pending',
+  overdue: 'Overdue',
+  'N/A': 'N/A',
+}
+
+function escapeCsvCell(value: unknown): string {
+  const s = value == null ? '' : String(value)
+  if (s.includes(',') || s.includes('\n') || s.includes('"')) {
+    return `"${s.replace(/"/g, '""')}"`
+  }
+  return s
+}
+
+function downloadDashboardCsv(rows: DashboardClientRow[], quarterFilter: string): void {
+  if (rows.length === 0) return
+  const headers = ['Client name', 'Business name', 'Q1', 'Q2', 'Q3', 'Q4', 'Overall status']
+  const dataRows = rows.map((row) => {
+    const pipeline = pipelineForView(row, quarterFilter)
+    return [
+      escapeCsvCell(row.name),
+      escapeCsvCell(row.businessName),
+      escapeCsvCell(QUARTER_CELL_LABELS[row.q1] ?? row.q1),
+      escapeCsvCell(QUARTER_CELL_LABELS[row.q2] ?? row.q2),
+      escapeCsvCell(QUARTER_CELL_LABELS[row.q3] ?? row.q3),
+      escapeCsvCell(QUARTER_CELL_LABELS[row.q4] ?? row.q4),
+      escapeCsvCell(PIPELINE_STATUS_LABELS[pipeline]),
+    ].join(',')
+  })
+  const csv = [headers.join(','), ...dataRows].join('\r\n')
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+  const url = URL.createObjectURL(blob)
+  const anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = `dashboard_${new Date().toISOString().slice(0, 10)}.csv`
+  anchor.click()
+  URL.revokeObjectURL(url)
+}
+
 const PipelineBadge = ({ status }: { status: string }) => {
   const key: PipelineStatus = isPipelineStatus(status) ? status : 'not-started'
   const s = PIPELINE_STATUS_STYLES[key]
@@ -348,26 +401,24 @@ export default function Dashboard({ navigate = () => {} }: { navigate?: (route: 
     }
   }
 
-  const filtered = clients.filter((c) => {
+  const typeFiltered = clients.filter((c) => matchesDashboardType(c, clients, typeFilter))
+
+  const filtered = typeFiltered.filter((c) => {
     const pipeline = pipelineForView(c, quarterFilter)
     if (statusFilter !== 'all' && pipeline !== statusFilter) return false
-    if (typeFilter === 'both') {
-      const clientTypes = clients.filter((row) => row.id === c.id).flatMap((row) => row.type)
-      if (!matchesTypeFilter(clientTypes, 'both')) return false
-    } else if (!matchesTypeFilter(c.type, typeFilter)) {
-      return false
-    }
     return true
   })
 
-  const pendingInvites = clients.filter(
+  const pendingInvites = typeFiltered.filter(
     (c) => pipelineForView(c, quarterFilter) === 'pending-invite',
   ).length
-  const notStartedCount = clients.filter(
+  const notStartedCount = typeFiltered.filter(
     (c) => pipelineForView(c, quarterFilter) === 'not-started',
   ).length
-  const chasedCount = clients.filter((c) => pipelineForView(c, quarterFilter) === 'chased').length
-  const submittedCount = clients.filter(
+  const chasedCount = typeFiltered.filter(
+    (c) => pipelineForView(c, quarterFilter) === 'chased',
+  ).length
+  const submittedCount = typeFiltered.filter(
     (c) => pipelineForView(c, quarterFilter) === 'submitted',
   ).length
 
@@ -655,6 +706,9 @@ export default function Dashboard({ navigate = () => {} }: { navigate?: (route: 
           </div>
           <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
             <button
+              type="button"
+              disabled={filtered.length === 0}
+              onClick={() => downloadDashboardCsv(filtered, quarterFilter)}
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -665,9 +719,10 @@ export default function Dashboard({ navigate = () => {} }: { navigate?: (route: 
                 fontSize: 13,
                 fontWeight: 500,
                 fontFamily: 'inherit',
-                cursor: 'pointer',
+                cursor: filtered.length === 0 ? 'not-allowed' : 'pointer',
                 background: B.white,
                 color: B.muted,
+                opacity: filtered.length === 0 ? 0.55 : 1,
               }}
             >
               <ExportIcon />
@@ -790,9 +845,11 @@ export default function Dashboard({ navigate = () => {} }: { navigate?: (route: 
                             <div style={{ fontSize: 13.5, color: B.muted, marginTop: 6 }}>
                               {isStaff
                                 ? 'Try adjusting your filters, or wait until a client is assigned to you.'
-                                : 'Try adjusting your filters or add a new client to get started.'}
+                                : clients.length === 0
+                                  ? 'Try adjusting your filters or add a new client to get started.'
+                                  : 'Try adjusting your filters.'}
                             </div>
-                            {canAddClients && (
+                            {canAddClients && clients.length === 0 && (
                               <button
                                 onClick={() => navigate('add-client')}
                                 style={{
