@@ -33,6 +33,10 @@ const theme = {
   purpleText: '#5B21B6',
   blueBg: '#F0F9FF',
   blueText: '#0C4A6E',
+  /** Reminder and warning banners in the product navy and slate. */
+  noticeBg: '#F3F7FA',
+  noticeBorder: '#C5D5E0',
+  noticeText: '#1B2A4A',
 
   /* ── Sidebar (dark shell) ──────────────────────────────────────────────
    * The sidebar sits on a near-black navy with a faint circuit motif.

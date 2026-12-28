@@ -37,6 +37,10 @@ export interface ChaseClientRecord {
   workflowType: string
   /** auto | manual. Clients start as manual until the firm sets auto. */
   chaseMode?: 'auto' | 'manual'
+  assignedChaseTemplateId?: string | null
+  assignedChaseTemplateName?: string | null
+  autoChaseTemplateId?: string | null
+  autoChaseTemplateName?: string | null
   obligationsFallback?: boolean
 }
 
@@ -51,6 +55,7 @@ export interface ChaseClientsPage {
 export interface ListChaseClientsParams {
   search?: string
   quarter?: string
+  chaseMode?: 'all' | 'auto' | 'manual'
   sortBy?: 'quarter' | 'deadline' | 'name'
   sortDir?: 'asc' | 'desc'
   page?: number
@@ -100,6 +105,7 @@ export const chaseService = {
       params: {
         search: params.search || undefined,
         quarter: params.quarter && params.quarter !== 'all' ? params.quarter : undefined,
+        chaseMode: params.chaseMode && params.chaseMode !== 'all' ? params.chaseMode : undefined,
         sortBy: params.sortBy,
         sortDir: params.sortDir,
         page: params.page ?? 1,

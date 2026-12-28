@@ -15,6 +15,11 @@ import {
 import { usePermissions } from '@/hooks/usePermissions'
 import { isHmrcSandboxUiEnabled } from '@/lib/hmrc/sandboxUi'
 import { currentUkTaxYear } from '@/lib/hmrc/taxYear'
+import BusinessChaseTemplateSelect from '@/features/clients/BusinessChaseTemplateSelect'
+import {
+  chaseTemplatesService,
+  type ChaseTemplateRecord,
+} from '@/services/chaseTemplates.service'
 
 const outlineBtn: React.CSSProperties = {
   padding: '7px 14px',
@@ -213,6 +218,10 @@ function BusinessRow({
   propertyFigures,
   propertyLoading,
   propertyError,
+  canChase,
+  templates,
+  chaseTemplateId,
+  onTemplateChanged,
 }: {
   item: BusinessListItem
   clientId: string
@@ -221,6 +230,10 @@ function BusinessRow({
   propertyFigures: UkPropertyFiguresResponse | null
   propertyLoading: boolean
   propertyError: string | null
+  canChase: boolean
+  templates: ChaseTemplateRecord[]
+  chaseTemplateId: string | null
+  onTemplateChanged: (businessId: string, chaseTemplateId: string | null) => void
 }) {
   const router = useRouter()
   const [details, setDetails] = useState<BusinessDetailsResponse | null>(null)
@@ -317,6 +330,17 @@ function BusinessRow({
             </div>
           </div>
         </button>
+        {canChase && (
+          <div style={{ marginRight: 8, flexShrink: 0 }}>
+            <BusinessChaseTemplateSelect
+              clientId={clientId}
+              businessId={item.businessId}
+              chaseTemplateId={chaseTemplateId}
+              templates={templates}
+              onChanged={onTemplateChanged}
+            />
+          </div>
+        )}
         {showViewCumulative && (
           <button
             type="button"
@@ -391,7 +415,7 @@ export default function BusinessesCard({
   onFirstBusiness?: (b: BusinessListItem | null) => void
   onBusinesses?: (list: BusinessListItem[]) => void
 }) {
-  const { canAddClients } = usePermissions()
+  const { canAddClients, canChase } = usePermissions()
   const sandboxUi = isHmrcSandboxUiEnabled()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -401,8 +425,35 @@ export default function BusinessesCard({
     Record<string, { loading: boolean; error: string | null; data: UkPropertyFiguresResponse | null }>
   >({})
   const [addingProperty, setAddingProperty] = useState(false)
+  const [templates, setTemplates] = useState<ChaseTemplateRecord[]>([])
+  const [assignedByBusiness, setAssignedByBusiness] = useState<Record<string, string>>({})
 
   const canFetch = !!client.authorisedAt
+
+  useEffect(() => {
+    if (!canChase) return
+    let cancelled = false
+    Promise.all([
+      chaseTemplatesService.list(),
+      clientsService.listBusinessChaseTemplates(client.id),
+    ])
+      .then(([templateRows, assignments]) => {
+        if (cancelled) return
+        setTemplates(templateRows)
+        const next: Record<string, string> = {}
+        for (const row of assignments) next[row.businessId] = row.chaseTemplateId
+        setAssignedByBusiness(next)
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setTemplates([])
+          setAssignedByBusiness({})
+        }
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [canChase, client.id])
 
   const applyBusinessList = useCallback(
     (list: BusinessListItem[]) => {
@@ -542,11 +593,11 @@ export default function BusinessesCard({
             style={{
               marginBottom: 12,
               padding: '10px 12px',
-              background: B.amberBg,
-              border: '1px solid #FDE68A',
+              background: B.noticeBg,
+              border: `1px solid ${B.noticeBorder}`,
               borderRadius: 8,
               fontSize: 12,
-              color: B.amberText,
+              color: B.noticeText,
             }}
           >
             This client must be fully authorised with HMRC before business details can be retrieved.
@@ -628,6 +679,17 @@ export default function BusinessesCard({
                   propertyFigures={property?.data ?? null}
                   propertyLoading={property?.loading ?? false}
                   propertyError={property?.error ?? null}
+                  canChase={canChase}
+                  templates={templates}
+                  chaseTemplateId={assignedByBusiness[item.businessId] ?? null}
+                  onTemplateChanged={(businessId, chaseTemplateId) =>
+                    setAssignedByBusiness((prev) => {
+                      const next = { ...prev }
+                      if (chaseTemplateId) next[businessId] = chaseTemplateId
+                      else delete next[businessId]
+                      return next
+                    })
+                  }
                 />
               )
             })}

@@ -366,11 +366,11 @@ function CumulativeFiguresCard({
           <div
             style={{
               padding: '10px 14px',
-              background: B.amberBg,
+              background: B.noticeBg,
               borderRadius: 8,
-              border: '1px solid #FDE68A',
+              border: `1px solid ${B.noticeBorder}`,
               fontSize: 12,
-              color: B.amberText,
+              color: B.noticeText,
             }}
           >
             Authorise this client with HMRC to load submitted income and expenses.

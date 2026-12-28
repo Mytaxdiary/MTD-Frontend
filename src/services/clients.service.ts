@@ -571,6 +571,28 @@ export const clientsService = {
     return res.data.data
   },
 
+  async listBusinessChaseTemplates(
+    clientId: string
+  ): Promise<Array<{ businessId: string; chaseTemplateId: string; chaseTemplateName: string }>> {
+    const res = await apiClient.get<{
+      data: Array<{ businessId: string; chaseTemplateId: string; chaseTemplateName: string }>
+    }>(`/clients/${clientId}/business-chase-templates`)
+    return res.data.data
+  },
+
+  async assignBusinessChaseTemplate(
+    clientId: string,
+    businessId: string,
+    chaseTemplateId: string | null
+  ): Promise<{ businessId: string; chaseTemplateId: string | null; chaseTemplateName?: string }> {
+    const res = await apiClient.patch<{
+      data: { businessId: string; chaseTemplateId: string | null; chaseTemplateName?: string }
+    }>(`/clients/${clientId}/businesses/${encodeURIComponent(businessId)}/chase-template`, {
+      chaseTemplateId,
+    })
+    return res.data.data
+  },
+
   async checkInvitationStatus(id: string): Promise<ClientRecord> {
     const res = await apiClient.get<{ data: ClientRecord }>(`/clients/${id}/invitation-status`)
     return res.data.data

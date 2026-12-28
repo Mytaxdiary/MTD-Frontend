@@ -253,11 +253,11 @@ export default function ClientDetail({
             style={{
               marginBottom: 16,
               padding: '10px 12px',
-              background: B.amberBg,
-              border: '1px solid #FDE68A',
+              background: B.noticeBg,
+              border: `1px solid ${B.noticeBorder}`,
               borderRadius: 8,
               fontSize: 12,
-              color: B.amberText,
+              color: B.noticeText,
             }}
           >
             Open a client from the Clients list to view their details. Demo layout below
@@ -286,11 +286,11 @@ export default function ClientDetail({
           <div
             style={{
               padding: '10px 12px',
-              background: B.amberBg,
-              border: '1px solid #FDE68A',
+              background: B.noticeBg,
+              border: `1px solid ${B.noticeBorder}`,
               borderRadius: 8,
               fontSize: 12,
-              color: B.amberText,
+              color: B.noticeText,
             }}
           >
             Open a client from the Clients list to view HMRC liabilities.

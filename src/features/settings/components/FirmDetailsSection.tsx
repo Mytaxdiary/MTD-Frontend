@@ -148,9 +148,9 @@ export default function FirmDetailsSection() {
                   marginBottom: 16,
                   padding: '10px 12px',
                   borderRadius: 8,
-                  background: B.amberBg,
-                  border: `1px solid ${B.amber}`,
-                  color: B.amberText,
+                  background: B.noticeBg,
+                  border: `1px solid ${B.noticeBorder}`,
+                  color: B.noticeText,
                   fontSize: 13,
                   lineHeight: 1.45,
                 }}

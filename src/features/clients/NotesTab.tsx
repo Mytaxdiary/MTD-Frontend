@@ -110,11 +110,11 @@ export default function NotesTab({ clientId }: Props) {
       <div
         style={{
           padding: '10px 12px',
-          background: B.amberBg,
-          border: '1px solid #FDE68A',
+          background: B.noticeBg,
+          border: `1px solid ${B.noticeBorder}`,
           borderRadius: 8,
           fontSize: 12,
-          color: B.amberText,
+          color: B.noticeText,
         }}
       >
         Open a client to view and add notes.

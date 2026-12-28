@@ -331,11 +331,11 @@ export default function LiabilitiesTab({ client }: Props) {
               style={{
                 margin: '12px 20px 0',
                 padding: '10px 12px',
-                background: B.amberBg,
-                border: '1px solid #FDE68A',
+                background: B.noticeBg,
+                border: `1px solid ${B.noticeBorder}`,
                 borderRadius: 8,
                 fontSize: 12,
-                color: B.amberText,
+                color: B.noticeText,
               }}
             >
               Authorise this client with HMRC to load live liabilities.

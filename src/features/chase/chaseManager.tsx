@@ -84,7 +84,7 @@ export default function ChaseManager({
   navigate?: (route: string) => void
 }) {
   const { user } = useCurrentUser()
-  const { canManageTemplates } = usePermissions()
+  const { canManageTemplates, isOwner } = usePermissions()
   const router = useRouter()
   const searchParams = useSearchParams()
   const preselectApplied = useRef(false)
@@ -109,6 +109,7 @@ export default function ChaseManager({
   const [sendError, setSendError] = useState<string | null>(null)
   const [preselectNote, setPreselectNote] = useState<string | null>(null)
   const [typeFilter, setTypeFilter] = useState('all')
+  const [chaseModeFilter, setChaseModeFilter] = useState<'all' | 'auto' | 'manual'>('all')
   const [emailConnected, setEmailConnected] = useState<boolean | null>(null)
 
   /* ── template state ── */
@@ -158,6 +159,7 @@ export default function ChaseManager({
       const data = await chaseService.listChaseClients({
         search: search || undefined,
         quarter: quarterFilter,
+        chaseMode: chaseModeFilter,
         sortBy,
         sortDir,
         page,
@@ -172,7 +174,7 @@ export default function ChaseManager({
     } finally {
       setClientsLoading(false)
     }
-  }, [search, quarterFilter, sortBy, sortDir, page])
+  }, [search, quarterFilter, chaseModeFilter, sortBy, sortDir, page])
 
   /* ── load templates ── */
   const loadTemplates = useCallback(async () => {
@@ -197,7 +199,7 @@ export default function ChaseManager({
 
   useEffect(() => {
     setSelected(new Set())
-  }, [page, search, quarterFilter, sortBy, sortDir])
+  }, [page, search, quarterFilter, chaseModeFilter, sortBy, sortDir])
 
   useEffect(() => {
     loadTemplates()
@@ -296,17 +298,42 @@ export default function ChaseManager({
     )
   }
 
+  const templateForRow = (c: ChaseClientRecord): ChaseTemplateRecord | null => {
+    const useAssigned = normalizeChaseMode(c.chaseMode) === 'auto' && chaseModeFilter !== 'manual'
+    if (useAssigned) {
+      return templates.find((t) => t.id === c.autoChaseTemplateId) ?? currentTemplate
+    }
+    return currentTemplate
+  }
+
   const handleSend = async () => {
-    if (!selectedTemplateId || !currentTemplate) {
+    const selectedRows = chaseClients.filter((c) => selected.has(c.rowKey))
+    const needsManualTemplate = selectedRows.some(
+      (c) => chaseModeFilter === 'manual' || normalizeChaseMode(c.chaseMode) !== 'auto',
+    )
+    if (needsManualTemplate && (!selectedTemplateId || !currentTemplate)) {
       setSendError('Please select a template before sending.')
+      return
+    }
+    const missingAuto = selectedRows.find(
+      (c) =>
+        chaseModeFilter !== 'manual' &&
+        normalizeChaseMode(c.chaseMode) === 'auto' &&
+        !templateForRow(c),
+    )
+    if (missingAuto) {
+      setSendError('No chase template is available for one of the selected auto businesses.')
       return
     }
     setSending(true)
     setSendError(null)
-    const selectedRows = chaseClients.filter((c) => selected.has(c.rowKey))
     try {
       await Promise.all(
         selectedRows.map((c) => {
+          const template = templateForRow(c)
+          if (!template) {
+            throw new Error('No chase template is available for one of the selected businesses.')
+          }
           const vars = {
             name: c.greetingName || chaseGreetingName(c.name, c.preferredName),
             business: c.business,
@@ -324,10 +351,10 @@ export default function ChaseManager({
             periodEndDate: c.periodEndDate ?? undefined,
             dueDate: c.dueDate ?? undefined,
             quarterLabel: c.quarter,
-            templateId: selectedTemplateId,
+            templateId: template.id,
             channel: 'email',
-            subject: renderTemplate(currentTemplate.subject, vars),
-            body: renderTemplate(currentTemplate.body, vars),
+            subject: renderTemplate(template.subject, vars),
+            body: renderTemplate(template.body, vars),
           })
         })
       )
@@ -345,6 +372,7 @@ export default function ChaseManager({
 
   // First selected business row - used to render a live preview
   const previewClient = chaseClients.find((c) => selected.has(c.rowKey)) ?? null
+  const previewTemplate = previewClient ? templateForRow(previewClient) : currentTemplate
 
   const previewVars = previewClient
     ? {
@@ -360,16 +388,16 @@ export default function ChaseManager({
       }
     : null
 
-  const previewSubject = currentTemplate
+  const previewSubject = previewTemplate
     ? previewVars
-      ? renderTemplate(currentTemplate.subject, previewVars)
-      : currentTemplate.subject
+      ? renderTemplate(previewTemplate.subject, previewVars)
+      : previewTemplate.subject
     : ''
 
-  const previewBody = currentTemplate
+  const previewBody = previewTemplate
     ? previewVars
-      ? renderTemplate(currentTemplate.body, previewVars)
-      : currentTemplate.body
+      ? renderTemplate(previewTemplate.body, previewVars)
+      : previewTemplate.body
     : ''
 
   const openEdit = (t: ChaseTemplateRecord) => {
@@ -433,6 +461,7 @@ export default function ChaseManager({
   const handleDelete = async (id: string) => {
     if (!confirm('Delete this template? This cannot be undone.')) return
     setDeletingId(id)
+    setTemplatesError(null)
     try {
       await chaseTemplatesService.delete(id)
       const remaining = templates.filter((t) => t.id !== id)
@@ -441,8 +470,12 @@ export default function ChaseManager({
         setSelectedTemplateId(remaining[0]?.id ?? null)
       }
       setEditMode(null)
-    } catch {
-      /* silently ignore - template stays in list */
+    } catch (err) {
+      setTemplatesError(
+        err instanceof Error
+          ? err.message
+          : 'Could not delete this template. Unassign it from businesses first.',
+      )
     } finally {
       setDeletingId(null)
     }
@@ -543,6 +576,28 @@ export default function ChaseManager({
             <option value="name:desc">Name Z–A</option>
           </select>
           <select
+            value={chaseModeFilter}
+            onChange={(e) => {
+              const next = e.target.value
+              setChaseModeFilter(next === 'auto' || next === 'manual' ? next : 'all')
+              setPage(1)
+            }}
+            style={{
+              padding: '10px 13px',
+              borderRadius: 8,
+              border: `1px solid ${B.borderStrong}`,
+              fontSize: 14,
+              fontWeight: 500,
+              color: B.text,
+              background: B.white,
+              cursor: 'pointer',
+            }}
+          >
+            <option value="all">All chase modes</option>
+            <option value="auto">Auto</option>
+            <option value="manual">Manual</option>
+          </select>
+          <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
             style={{
@@ -593,11 +648,11 @@ export default function ChaseManager({
           style={{
             margin: '14px 28px 0',
             padding: '10px 14px',
-            background: B.amberBg,
-            border: '1px solid #FDE68A',
+            background: B.noticeBg,
+            border: `1px solid ${B.noticeBorder}`,
             borderRadius: 8,
             fontSize: 13,
-            color: B.amberText,
+            color: B.noticeText,
             display: 'flex',
             flexWrap: 'wrap',
             alignItems: 'center',
@@ -615,12 +670,12 @@ export default function ChaseManager({
             style={{
               padding: '6px 12px',
               borderRadius: 6,
-              border: '1px solid #F59E0B',
+              border: `1px solid ${B.noticeBorder}`,
               background: B.white,
               fontSize: 12,
               fontWeight: 600,
               cursor: 'pointer',
-              color: B.amberText,
+              color: B.noticeText,
             }}
           >
             {user?.role === 'staff' ? 'View email status' : 'Connect email'}
@@ -688,16 +743,22 @@ export default function ChaseManager({
             )}
 
             {/* No template selected warning */}
-            {selected.size > 0 && !selectedTemplateId && (
+            {selected.size > 0 &&
+              !selectedTemplateId &&
+              chaseClients.some(
+                (c) =>
+                  selected.has(c.rowKey) &&
+                  (chaseModeFilter === 'manual' || normalizeChaseMode(c.chaseMode) !== 'auto'),
+              ) && (
               <div
                 style={{
                   marginBottom: 12,
                   padding: '11px 15px',
-                  background: B.amberBg,
-                  border: '1px solid #FCD34D',
+                  background: B.noticeBg,
+                  border: `1px solid ${B.noticeBorder}`,
                   borderRadius: 8,
                   fontSize: 14,
-                  color: B.amberText,
+                  color: B.noticeText,
                 }}
               >
                 Select a template on the right before sending.
@@ -891,7 +952,15 @@ export default function ChaseManager({
                 )}
                 {templatesError && (
                   <div
-                    style={{ padding: '14px', fontSize: 14, color: B.redText, textAlign: 'center' }}
+                    style={{
+                      padding: '10px 12px',
+                      marginBottom: 8,
+                      fontSize: 13,
+                      color: B.redText,
+                      whiteSpace: 'pre-wrap',
+                      background: B.redBg,
+                      borderRadius: 8,
+                    }}
                   >
                     {templatesError}
                   </div>
@@ -935,7 +1004,7 @@ export default function ChaseManager({
                           </div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                             <TypeBadge type={t.type} />
-                            {canManageTemplates && (
+                            {canManageTemplates && isOwner && (
                             <Tooltip content="Delete this chase template" side="top" maxWidth={180}>
                             <button
                               onClick={(e) => {
@@ -1074,7 +1143,7 @@ export default function ChaseManager({
 
               <div style={{ padding: '16px 20px' }}>
                 {/* Preview mode */}
-                {!editMode && currentTemplate && (
+                {!editMode && (previewTemplate || currentTemplate) && (
                   <>
                     <div
                       style={{
@@ -1327,6 +1396,8 @@ type ChaseClientRow = {
   status: string
   workflowType: string
   chaseMode?: 'auto' | 'manual'
+  assignedChaseTemplateName?: string | null
+  autoChaseTemplateName?: string | null
 }
 
 function ClientTable({
@@ -1448,7 +1519,7 @@ function ClientTable({
                   border: `1px solid ${c.workflowType === 'bookkeeping' ? '#C4B5FD' : '#7DD3FC'}`,
                 }}
               >
-                {c.workflowType === 'bookkeeping' ? 'Bookkeeping' : 'Data request'}
+                {c.assignedChaseTemplateName || c.autoChaseTemplateName || 'Default bookkeeping'}
               </span>
               <span
                 style={{

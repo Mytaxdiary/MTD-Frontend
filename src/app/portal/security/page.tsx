@@ -45,8 +45,9 @@ export default function PortalSecurityPage() {
           style={{
             padding: '14px 16px',
             borderRadius: 10,
-            background: B.amberBg,
-            color: B.amberText,
+            background: B.noticeBg,
+            border: `1px solid ${B.noticeBorder}`,
+            color: B.noticeText,
             fontSize: 14,
           }}
         >

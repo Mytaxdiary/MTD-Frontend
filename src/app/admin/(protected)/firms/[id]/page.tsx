@@ -332,8 +332,8 @@ export default function AdminFirmDetailPage() {
               style={{
                 padding: '12px 14px',
                 borderRadius: 8,
-                background: B.amberBg,
-                color: B.amberText,
+                background: B.noticeBg,
+                color: B.noticeText,
                 fontSize: 13,
                 marginBottom: 16,
                 lineHeight: 1.5,

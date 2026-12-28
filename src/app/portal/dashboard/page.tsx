@@ -224,13 +224,13 @@ export default function PortalDashboard() {
             flexWrap: 'wrap',
             padding: '14px 18px',
             borderRadius: 10,
-            background: B.amberBg,
-            border: '1px solid #FDE68A',
+            background: B.noticeBg,
+            border: `1px solid ${B.noticeBorder}`,
             marginBottom: 22,
           }}
         >
           <div>
-            <div style={{ fontSize: 13, fontWeight: 700, color: B.amberText }}>
+            <div style={{ fontSize: 13, fontWeight: 700, color: B.noticeText }}>
               Turn on two-step verification
             </div>
             <div style={{ fontSize: 12.5, color: B.muted, marginTop: 3 }}>
@@ -242,7 +242,7 @@ export default function PortalDashboard() {
             style={{
               fontSize: 12.5,
               fontWeight: 600,
-              color: B.amberText,
+              color: B.link,
               textDecoration: 'none',
               whiteSpace: 'nowrap',
             }}
@@ -255,8 +255,8 @@ export default function PortalDashboard() {
       {me?.isPreview && (
         <div
           style={{
-            background: '#FEF9C3',
-            border: '1px solid #FDE047',
+            background: B.noticeBg,
+            border: `1px solid ${B.noticeBorder}`,
             borderRadius: 10,
             padding: '12px 20px',
             marginBottom: 22,
@@ -264,7 +264,7 @@ export default function PortalDashboard() {
             alignItems: 'center',
             gap: 12,
             fontSize: 14,
-            color: '#713F12',
+            color: B.noticeText,
             fontWeight: 500,
           }}
         >
@@ -276,7 +276,7 @@ export default function PortalDashboard() {
             style={{
               marginLeft: 'auto',
               padding: '6px 16px',
-              background: '#713F12',
+              background: B.primaryBtn,
               color: '#fff',
               border: 'none',
               borderRadius: 7,
@@ -353,13 +353,13 @@ export default function PortalDashboard() {
       {!me?.authorisedAt && (
         <div
           style={{
-            background: B.amberBg,
-            border: `1px solid #FDE68A`,
+            background: B.noticeBg,
+            border: `1px solid ${B.noticeBorder}`,
             borderRadius: 10,
             padding: '15px 22px',
             marginBottom: 20,
             fontSize: 14,
-            color: B.amberText,
+            color: B.noticeText,
             lineHeight: 1.6,
           }}
         >

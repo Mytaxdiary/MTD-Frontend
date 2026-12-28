@@ -82,13 +82,13 @@ export default function AdminOverviewPage() {
             flexWrap: 'wrap',
             padding: '14px 18px',
             borderRadius: 10,
-            background: B.amberBg,
-            border: '1px solid #FDE68A',
+            background: B.noticeBg,
+            border: `1px solid ${B.noticeBorder}`,
             marginBottom: 18,
           }}
         >
           <div>
-            <div style={{ fontSize: 13, fontWeight: 700, color: B.amberText }}>
+            <div style={{ fontSize: 13, fontWeight: 700, color: B.noticeText }}>
               Turn on two-step verification
             </div>
             <div style={{ fontSize: 12.5, color: B.muted, marginTop: 3 }}>
@@ -100,7 +100,7 @@ export default function AdminOverviewPage() {
             style={{
               fontSize: 12.5,
               fontWeight: 600,
-              color: B.amberText,
+              color: B.link,
               textDecoration: 'none',
               whiteSpace: 'nowrap',
             }}

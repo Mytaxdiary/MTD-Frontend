@@ -173,11 +173,11 @@ export default function QuarterlyReview() {
                 style={{
                   marginTop: 16,
                   padding: '10px 12px',
-                  background: B.amberBg,
-                  border: '1px solid #FDE68A',
+                  background: B.noticeBg,
+                  border: `1px solid ${B.noticeBorder}`,
                   borderRadius: 8,
                   fontSize: 12,
-                  color: B.amberText,
+                  color: B.noticeText,
                 }}
               >
                 No cumulative summary is on HMRC yet. These are sandbox test figures for the latest
@@ -190,11 +190,11 @@ export default function QuarterlyReview() {
                 style={{
                   marginTop: 16,
                   padding: '10px 12px',
-                  background: B.amberBg,
-                  border: '1px solid #FDE68A',
+                  background: B.noticeBg,
+                  border: `1px solid ${B.noticeBorder}`,
                   borderRadius: 8,
                   fontSize: 12,
-                  color: B.amberText,
+                  color: B.noticeText,
                 }}
               >
                 {isProperty

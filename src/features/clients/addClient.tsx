@@ -769,7 +769,7 @@ export default function AddClient({ navigate = () => {} }: { navigate?: (route: 
                     width: 56,
                     height: 56,
                     borderRadius: 28,
-                    background: invitationSent || relationshipLinked ? B.greenBg : B.amberBg,
+                    background: invitationSent || relationshipLinked ? B.greenBg : B.noticeBg,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -778,7 +778,7 @@ export default function AddClient({ navigate = () => {} }: { navigate?: (route: 
                     border:
                       invitationSent || relationshipLinked
                         ? '2px solid #A7F3D0'
-                        : '1px solid #FDE68A',
+                        : `1px solid ${B.noticeBorder}`,
                   }}
                 >
                   {invitationSent || relationshipLinked ? '✓' : '!'}
@@ -824,11 +824,11 @@ export default function AddClient({ navigate = () => {} }: { navigate?: (route: 
                       style={{
                         marginTop: 16,
                         padding: '12px 16px',
-                        background: B.amberBg,
+                        background: B.noticeBg,
                         borderRadius: 8,
-                        border: '1px solid #FDE68A',
+                        border: `1px solid ${B.noticeBorder}`,
                         fontSize: 12,
-                        color: B.amberText,
+                        color: B.noticeText,
                       }}
                     >
                       The invitation expires on {fmtDate(sentClient.invitationExpiresAt)}.
@@ -840,11 +840,11 @@ export default function AddClient({ navigate = () => {} }: { navigate?: (route: 
                     style={{
                       marginTop: 4,
                       padding: '14px 16px',
-                      background: B.amberBg,
+                      background: B.noticeBg,
                       borderRadius: 8,
-                      border: '1px solid #FDE68A',
+                      border: `1px solid ${B.noticeBorder}`,
                       fontSize: 13,
-                      color: B.amberText,
+                      color: B.noticeText,
                       lineHeight: 1.6,
                       maxWidth: 420,
                       marginLeft: 'auto',
@@ -856,7 +856,7 @@ export default function AddClient({ navigate = () => {} }: { navigate?: (route: 
                       <>
                         <strong>{sentClient.name}</strong> is on your client list. No active HMRC
                         relationship was found and no invitation was sent.
-                        <p style={{ margin: '10px 0 0', fontSize: 12, color: B.amberText }}>
+                        <p style={{ margin: '10px 0 0', fontSize: 12, color: B.noticeText }}>
                           HMRC data will not load until you send the invite (Resend) and they accept -
                           or until HMRC shows an active relationship for this NINO and postcode.
                         </p>
@@ -868,7 +868,7 @@ export default function AddClient({ navigate = () => {} }: { navigate?: (route: 
                         {sentWarning && (
                           <p style={{ margin: '10px 0 0', fontWeight: 400 }}>{sentWarning}</p>
                         )}
-                        <p style={{ margin: '10px 0 0', fontSize: 12, color: B.amberText }}>
+                        <p style={{ margin: '10px 0 0', fontSize: 12, color: B.noticeText }}>
                           No email was sent to the client. Fix the issue above, then use Resend on the
                           pending invitations panel.
                         </p>

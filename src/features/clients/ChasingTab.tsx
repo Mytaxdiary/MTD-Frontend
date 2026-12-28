@@ -237,11 +237,11 @@ export default function ChasingTab({ clientId }: { clientId?: string | null }) {
       <div
         style={{
           padding: '12px 14px',
-          background: B.amberBg,
-          border: '1px solid #FDE68A',
+          background: B.noticeBg,
+          border: `1px solid ${B.noticeBorder}`,
           borderRadius: 8,
           fontSize: 13,
-          color: B.amberText,
+          color: B.noticeText,
           lineHeight: 1.5,
         }}
       >

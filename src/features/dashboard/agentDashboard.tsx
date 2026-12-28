@@ -110,16 +110,33 @@ function quarterKeyOf(filter: string): DashboardQuarterKey | null {
   return null
 }
 
+function workingQuarterKey(c: DashboardClientRow): DashboardQuarterKey | null {
+  return quarterKeyOf(c.quarter)
+}
+
 function pipelineForView(c: DashboardClientRow, quarterFilter: string): PipelineStatus {
-  const key = quarterKeyOf(quarterFilter)
-  const fromQuarter = key ? c.quarterPipeline?.[key] : undefined
-  if (fromQuarter && isPipelineStatus(fromQuarter)) return fromQuarter
+  const selected = quarterKeyOf(quarterFilter)
+  if (selected) {
+    const fromQuarter = c.quarterPipeline?.[selected]
+    if (fromQuarter && isPipelineStatus(fromQuarter)) return fromQuarter
+    return pipelineOf(c)
+  }
+  // All quarters: follow the earliest still-open quarter, not the calendar current one.
+  const working = workingQuarterKey(c)
+  const fromWorking = working ? c.quarterPipeline?.[working] : undefined
+  if (fromWorking && isPipelineStatus(fromWorking)) return fromWorking
   return pipelineOf(c)
 }
 
 function daysLeftForView(c: DashboardClientRow, quarterFilter: string): number {
-  const key = quarterKeyOf(quarterFilter)
-  if (key && typeof c.quarterDaysLeft?.[key] === 'number') return c.quarterDaysLeft[key]
+  const selected = quarterKeyOf(quarterFilter)
+  if (selected && typeof c.quarterDaysLeft?.[selected] === 'number') {
+    return c.quarterDaysLeft[selected]
+  }
+  const working = workingQuarterKey(c)
+  if (!selected && working && typeof c.quarterDaysLeft?.[working] === 'number') {
+    return c.quarterDaysLeft[working]
+  }
   return c.daysLeft
 }
 
@@ -515,12 +532,12 @@ export default function Dashboard({ navigate = () => {} }: { navigate?: (route: 
               flexWrap: 'wrap',
               padding: '14px 18px',
               borderRadius: 10,
-              background: B.amberBg,
-              border: '1px solid #FDE68A',
+              background: B.noticeBg,
+              border: `1px solid ${B.noticeBorder}`,
             }}
           >
             <div>
-              <div style={{ fontSize: 13, fontWeight: 700, color: B.amberText }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: B.noticeText }}>
                 Turn on two-step verification
               </div>
               <div style={{ fontSize: 12.5, color: B.muted, marginTop: 3 }}>
@@ -532,7 +549,7 @@ export default function Dashboard({ navigate = () => {} }: { navigate?: (route: 
               style={{
                 fontSize: 12.5,
                 fontWeight: 600,
-                color: B.amberText,
+                color: B.link,
                 textDecoration: 'none',
                 whiteSpace: 'nowrap',
               }}
@@ -555,8 +572,8 @@ export default function Dashboard({ navigate = () => {} }: { navigate?: (route: 
               flexWrap: 'wrap',
               padding: '14px 18px',
               borderRadius: 10,
-              background: trial.urgent ? B.amberBg : B.blueBg,
-              border: `1px solid ${trial.urgent ? '#FDE68A' : '#BAE6FD'}`,
+              background: trial.urgent ? B.noticeBg : B.blueBg,
+              border: `1px solid ${trial.urgent ? B.noticeBorder : '#BAE6FD'}`,
             }}
           >
             <div>
@@ -564,7 +581,7 @@ export default function Dashboard({ navigate = () => {} }: { navigate?: (route: 
                 style={{
                   fontSize: 13,
                   fontWeight: 700,
-                  color: trial.urgent ? B.amberText : B.blueText,
+                  color: trial.urgent ? B.noticeText : B.blueText,
                 }}
               >
                 Free trial: {trial.daysLeft} day{trial.daysLeft === 1 ? '' : 's'} left
@@ -579,7 +596,7 @@ export default function Dashboard({ navigate = () => {} }: { navigate?: (route: 
                 style={{
                   fontSize: 12.5,
                   fontWeight: 600,
-                  color: trial.urgent ? B.amberText : B.link,
+                  color: B.link,
                   textDecoration: 'none',
                   whiteSpace: 'nowrap',
                 }}
@@ -965,6 +982,11 @@ export default function Dashboard({ navigate = () => {} }: { navigate?: (route: 
                             </td>
                             <td style={{ padding: '12px 16px', textAlign: 'center' }}>
                               <PipelineBadge status={pipelineForView(c, quarterFilter)} />
+                              {quarterFilter === 'all' && c.quarter ? (
+                                <div style={{ fontSize: 11, color: B.muted, marginTop: 4 }}>
+                                  {c.quarter}
+                                </div>
+                              ) : null}
                             </td>
                           </tr>
                         )
@@ -1105,7 +1127,14 @@ export default function Dashboard({ navigate = () => {} }: { navigate?: (route: 
                                 </div>
                               ) : null}
                             </div>
-                            <PipelineBadge status={pipelineForView(c, quarterFilter)} />
+                            <div style={{ textAlign: 'right' }}>
+                              <PipelineBadge status={pipelineForView(c, quarterFilter)} />
+                              {quarterFilter === 'all' && c.quarter ? (
+                                <div style={{ fontSize: 11, color: B.muted, marginTop: 4 }}>
+                                  {c.quarter}
+                                </div>
+                              ) : null}
+                            </div>
                           </div>
                           <div
                             style={{

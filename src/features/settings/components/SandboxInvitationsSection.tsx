@@ -131,10 +131,10 @@ export default function SandboxInvitationsSection() {
           margin: '0 20px 16px',
           padding: '12px 14px',
           borderRadius: 8,
-          background: B.amberBg,
-          border: '1px solid #FDE68A',
+          background: B.noticeBg,
+          border: `1px solid ${B.noticeBorder}`,
           fontSize: 12,
-          color: B.amberText,
+          color: B.noticeText,
           lineHeight: 1.5,
         }}
       >

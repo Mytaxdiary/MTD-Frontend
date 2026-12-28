@@ -178,13 +178,13 @@ export default function BulkImportTab({ onSuccess }: Props) {
         {/* Next step hint */}
         <div
           style={{
-            background: B.amberBg,
-            border: `1px solid #FDE68A`,
+            background: B.noticeBg,
+            border: `1px solid ${B.noticeBorder}`,
             borderRadius: 8,
             padding: '12px 16px',
             marginBottom: 20,
             fontSize: 13,
-            color: B.amberText,
+            color: B.noticeText,
             lineHeight: 1.6,
           }}
         >

@@ -110,11 +110,11 @@ export default function ItsaStatusCard({ client }: { client: ClientRecord }) {
             style={{
               marginBottom: 12,
               padding: '10px 12px',
-              background: B.amberBg,
-              border: '1px solid #FDE68A',
+              background: B.noticeBg,
+              border: `1px solid ${B.noticeBorder}`,
               borderRadius: 8,
               fontSize: 12,
-              color: B.amberText,
+              color: B.noticeText,
             }}
           >
             This client must be fully authorised with HMRC before ITSA status can be retrieved.

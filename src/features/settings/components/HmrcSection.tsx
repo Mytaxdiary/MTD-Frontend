@@ -649,17 +649,17 @@ export default function HmrcSection() {
                       padding: '10px 14px',
                       background: fraudValid
                         ? fraudHasWarnings
-                          ? B.amberBg
+                          ? B.noticeBg
                           : B.greenBg
-                        : B.amberBg,
-                      border: `1px solid ${fraudValid ? (fraudHasWarnings ? '#FDE68A' : '#A7F3D0') : '#FDE68A'}`,
+                        : B.noticeBg,
+                      border: `1px solid ${fraudValid ? (fraudHasWarnings ? B.noticeBorder : '#A7F3D0') : B.noticeBorder}`,
                       borderRadius: 8,
                       fontSize: 13,
                       color: fraudValid
                         ? fraudHasWarnings
-                          ? B.amberText
+                          ? B.noticeText
                           : B.greenText
-                        : B.amberText,
+                        : B.noticeText,
                       whiteSpace: 'pre-wrap',
                     }}
                   >

@@ -112,14 +112,14 @@ export const mockChaseTemplates: ChaseTemplate[] = [
   {
     id: 'dr-gentle',
     type: 'data-request',
-    name: 'Data request (gentle)',
+    name: 'Data request reminder',
     subject: 'Quarterly records needed: {business}',
     body: 'Hi {name},\n\nWe need your income and expense records for {quarter} (due {deadline}). Please send us your bank statements, invoices, and receipts for the period.\n\nYou can reply to this email with attachments, or upload files directly in your My Tax Diary portal.\n\nBest regards,\n{agent_name}',
   },
   {
     id: 'dr-urgent',
     type: 'data-request',
-    name: 'Data request (urgent)',
+    name: 'Data request overdue',
     subject: 'Urgent: records overdue for {business}',
     body: 'Hi {name},\n\nYour {quarter} records are now overdue. We need your bank statements and receipts urgently to submit your quarterly update to HMRC.\n\nPlease send everything you have as soon as possible.\n\nBest regards,\n{agent_name}',
   },

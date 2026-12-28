@@ -380,9 +380,9 @@ export default function SandboxTestUsersCard({ hmrcConnected, onSaveArn }: Props
             <div
               style={{
                 padding: '14px 16px',
-                background: B.amberBg,
+                background: B.noticeBg,
                 borderRadius: 8,
-                border: `1px solid ${B.amber}`,
+                border: `1px solid ${B.noticeBorder}`,
               }}
             >
               <div style={{ fontSize: 13, fontWeight: 600, color: B.text, marginBottom: 8 }}>
