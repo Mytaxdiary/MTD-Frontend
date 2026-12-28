@@ -433,23 +433,24 @@ export default function BusinessesCard({
   useEffect(() => {
     if (!canChase) return
     let cancelled = false
-    Promise.all([
-      chaseTemplatesService.list(),
-      clientsService.listBusinessChaseTemplates(client.id),
-    ])
-      .then(([templateRows, assignments]) => {
+    void (async () => {
+      try {
+        const [templateRows, assignments] = await Promise.all([
+          chaseTemplatesService.list(),
+          clientsService.listBusinessChaseTemplates(client.id),
+        ])
         if (cancelled) return
         setTemplates(templateRows)
         const next: Record<string, string> = {}
         for (const row of assignments) next[row.businessId] = row.chaseTemplateId
         setAssignedByBusiness(next)
-      })
-      .catch(() => {
+      } catch {
         if (!cancelled) {
           setTemplates([])
           setAssignedByBusiness({})
         }
-      })
+      }
+    })()
     return () => {
       cancelled = true
     }

@@ -31,6 +31,12 @@ jest.mock('@/lib/api/axiosClient', () => ({
   default: { get: jest.fn() },
 }))
 
+jest.mock('@/services/chaseTemplates.service', () => ({
+  chaseTemplatesService: {
+    list: jest.fn().mockResolvedValue([]),
+  },
+}))
+
 jest.mock('@/services/clients.service', () => ({
   clientsService: {
     listBusinesses: (...args: unknown[]) => mockListBusinesses(...args),
@@ -43,6 +49,8 @@ jest.mock('@/services/clients.service', () => ({
     getBusinessDetails: jest.fn(),
     getUkPropertyFigures: jest.fn(),
     updateClient: jest.fn(),
+    listBusinessChaseTemplates: jest.fn().mockResolvedValue([]),
+    assignBusinessChaseTemplate: jest.fn(),
   },
 }))
 

@@ -41,6 +41,12 @@ jest.mock('@/lib/api/axiosClient', () => ({
   default: { get: jest.fn(), post: jest.fn() },
 }))
 
+jest.mock('@/services/chaseTemplates.service', () => ({
+  chaseTemplatesService: {
+    list: jest.fn().mockResolvedValue([]),
+  },
+}))
+
 jest.mock('@/features/clients/LiabilitiesTab', () => ({
   __esModule: true,
   default: () => <div>Liabilities panel</div>,
@@ -60,6 +66,8 @@ jest.mock('@/services/clients.service', () => ({
     getBusinessDetails: jest.fn(),
     getUkPropertyFigures: jest.fn(),
     updateClient: jest.fn(),
+    listBusinessChaseTemplates: jest.fn().mockResolvedValue([]),
+    assignBusinessChaseTemplate: jest.fn(),
   },
 }))
 
