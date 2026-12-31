@@ -23,6 +23,8 @@ export interface BillingQuote {
   /** Present only when cancel is scheduled for period end. */
   cancelsAt: string | null
   hasStripeCustomer: boolean
+  pastDueSince?: string | null
+  pastDueGraceEndsAt?: string | null
 }
 
 export const billingService = {

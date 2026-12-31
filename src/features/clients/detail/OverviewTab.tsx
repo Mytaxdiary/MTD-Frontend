@@ -1018,7 +1018,13 @@ export default function OverviewTab({
             onBusinesses={setHmrcBusinesses}
           />
         )}
-        {client && <ObligationsCard client={client} businesses={hmrcBusinesses} />}
+        {client && (
+          <ObligationsCard
+            client={client}
+            businesses={hmrcBusinesses}
+            parentOwnsBusinesses
+          />
+        )}
 
         {(!client || !client.authorisedAt) && <SubmissionHistoryCard />}
 

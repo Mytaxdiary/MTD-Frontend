@@ -252,9 +252,17 @@ function CrystallisationTimeline({ items }: { items: CrystallisationObligation[]
 export default function ObligationsCard({
   client,
   businesses: businessesFromParent,
+  parentOwnsBusinesses,
 }: {
   client: ClientRecord
   businesses?: BusinessListItem[]
+  /**
+   * Pass `true` when a parent component (e.g. BusinessesCard in OverviewTab) is
+   * responsible for providing the business list. This suppresses ObligationsCard's
+   * own business fetch so the same HMRC endpoint is not called twice on page load.
+   * The parent's list arrives via the `businesses` prop once it finishes loading.
+   */
+  parentOwnsBusinesses?: boolean
 }) {
   const displayTaxYear = currentUkTaxYear()
 
@@ -352,10 +360,14 @@ export default function ObligationsCard({
       setCrystalObligations([])
       return
     }
+    // If a parent component owns the business list (e.g. BusinessesCard in OverviewTab),
+    // do not fetch businesses here — wait for the list to arrive via the `businesses` prop.
+    // This prevents two parallel calls to the same HMRC endpoint on overview load.
+    if (parentOwnsBusinesses) return
     if (!businessesFromParent || businessesFromParent.length === 0) {
       void loadBusinesses()
     }
-  }, [canFetch, loadBusinesses, businessesFromParent])
+  }, [canFetch, loadBusinesses, businessesFromParent, parentOwnsBusinesses])
 
   useEffect(() => {
     if (businesses.length === 0) {

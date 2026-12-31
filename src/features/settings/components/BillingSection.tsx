@@ -123,9 +123,9 @@ export default function BillingSection() {
   const colors = statusColors(status)
   const cancelsAt = quote?.cancelsAt ?? null
   const cancelScheduled = status === 'active' && !!cancelsAt
-  const needsSubscribe =
-    status === 'trial' || status === 'expired' || status === 'cancelled' || status === 'past_due'
+  const needsSubscribe = status === 'trial' || status === 'expired' || status === 'cancelled'
   const canManage = !!quote?.hasStripeCustomer
+  const pastDueGraceEndsAt = quote?.pastDueGraceEndsAt ?? null
 
   async function startCheckout() {
     setActionLoading('checkout')
@@ -236,7 +236,11 @@ export default function BillingSection() {
                   ? `Free trial: ${trial.daysLeft} day${trial.daysLeft === 1 ? '' : 's'} left · ends ${trial.endsLabel}`
                   : cancelScheduled
                     ? `Cancels on ${formatDate(cancelsAt)}. You keep access until then.`
-                    : `£50 / month for up to ${quote?.allowance ?? 50} clients`}
+                    : status === 'past_due'
+                      ? pastDueGraceEndsAt
+                        ? `Payment failed. Update your card in Manage billing. Access continues until ${formatDate(pastDueGraceEndsAt)}.`
+                        : 'Payment failed. Update your card in Manage billing.'
+                      : `£50 / month for up to ${quote?.allowance ?? 50} clients`}
               </div>
             </div>
             <div style={{ textAlign: 'right' }}>

@@ -19,8 +19,10 @@ function PaywallBody() {
 
   // Prefer our stable copy; only show API message when it is clean (no [CODE] suffix).
   const apiMessage = params.get('message')
-  const detail =
-    apiMessage && !apiMessage.includes('[') && apiMessage.trim().length > 0
+  const paymentFailed = /payment failed|grace period/i.test(apiMessage ?? '')
+  const detail = paymentFailed
+    ? 'Your subscription payment failed and the 7 day grace period has ended. Update your card in Manage billing to restore access.'
+    : apiMessage && !apiMessage.includes('[') && apiMessage.trim().length > 0
       ? apiMessage
       : copy.detail
 
@@ -55,6 +57,23 @@ function PaywallBody() {
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Could not start Checkout'
       // No session / not owner → send them to sign in, then back here after expired login.
+      if (/401|unauthor/i.test(msg) || /sign in|login/i.test(msg)) {
+        window.location.href = '/login'
+        return
+      }
+      setError(msg)
+      setBusy(false)
+    }
+  }
+
+  async function updatePayment() {
+    setBusy(true)
+    setError(null)
+    try {
+      const { url } = await billingService.createPortalSession()
+      window.location.href = url
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Could not open billing portal'
       if (/401|unauthor/i.test(msg) || /sign in|login/i.test(msg)) {
         window.location.href = '/login'
         return
@@ -102,8 +121,17 @@ function PaywallBody() {
       )}
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <button type="button" style={ctaStyle} disabled={busy} onClick={() => void subscribe()}>
-          {busy ? 'Redirecting to Stripe…' : 'Subscribe with Stripe'}
+        <button
+          type="button"
+          style={ctaStyle}
+          disabled={busy}
+          onClick={() => void (paymentFailed ? updatePayment() : subscribe())}
+        >
+          {busy
+            ? 'Redirecting to Stripe…'
+            : paymentFailed
+              ? 'Update payment method'
+              : 'Subscribe with Stripe'}
         </button>
         <Link href={copy.primaryHref} style={secondaryStyle}>
           {copy.primaryLabel}
@@ -125,7 +153,9 @@ function PaywallBody() {
           textAlign: 'center',
         }}
       >
-        If Subscribe fails, sign in as the firm owner first, then try again from this page.
+        {paymentFailed
+          ? 'If Manage billing fails, sign in as the firm owner first, then try again from this page.'
+          : 'If Subscribe fails, sign in as the firm owner first, then try again from this page.'}
       </p>
     </AuthPageLayout>
   )
