@@ -31,6 +31,16 @@ jest.mock('@/components/ui/LegalFooter', () => {
   return LegalFooter
 })
 
+jest.mock('@/components/auth/TurnstileWidget', () => {
+  const TurnstileWidget = () => null
+  TurnstileWidget.displayName = 'TurnstileWidget'
+  return {
+    __esModule: true,
+    default: TurnstileWidget,
+    isTurnstileConfigured: () => false,
+  }
+})
+
 jest.mock('@/styles/theme', () => ({
   white: '#fff',
   border: '#e2e8f0',
@@ -82,7 +92,7 @@ describe('Portal Login Page', () => {
     fireEvent.click(getSubmitButton())
 
     await waitFor(() => {
-      expect(mockPortalLogin).toHaveBeenCalledWith('carol@example.com', 'MyPassword1')
+      expect(mockPortalLogin).toHaveBeenCalledWith('carol@example.com', 'MyPassword1', undefined)
     })
   })
 
