@@ -7,10 +7,12 @@ import portalService, {
   type PortalLiabilitiesResponse,
   type PortalMe,
   type PortalPaymentDeadlineGroup,
+  type PortalSubmittedFigures,
 } from '@/services/portal.service'
 import { clearPortalSessionCookie } from '@/lib/auth/portalTokenStorage'
 import MtdScopeNotice from '@/components/ui/MtdScopeNotice'
 import Tooltip from '@/components/ui/Tooltip'
+import { fmtUkPeriodRange, ukQuarterFromPeriodEnd } from '@/lib/hmrc/quarterLabel'
 import B from '@/styles/theme'
 
 function StatusBadge({ status }: { status: string }) {
@@ -164,6 +166,7 @@ export default function PortalDashboard() {
   const [me, setMe] = useState<PortalMe | null>(null)
   const [businesses, setBusinesses] = useState<PortalBusinessQuarterly[]>([])
   const [liabilities, setLiabilities] = useState<PortalLiabilitiesResponse | null>(null)
+  const [figures, setFigures] = useState<PortalSubmittedFigures | null>(null)
   const [unread, setUnread] = useState(0)
   const [loading, setLoading] = useState(true)
 
@@ -180,8 +183,12 @@ export default function PortalDashboard() {
         setUnread(unreadCount)
 
         if (meData.authorisedAt) {
-          const liabData = await portalService.getLiabilities()
+          const [liabData, figuresData] = await Promise.all([
+            portalService.getLiabilities(),
+            portalService.getSubmissions(),
+          ])
           setLiabilities(liabData)
+          setFigures(figuresData)
         }
       } catch {
         router.push('/portal/login')
@@ -392,9 +399,17 @@ export default function PortalDashboard() {
           <p style={{ fontSize: 15, color: B.muted, margin: 0 }}>{liabilities.message}</p>
         ) : (
           <>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 16 }}>
-              <DeadlineCard title="Payable by 31 January" group={liabilities?.paymentDeadlines?.january} />
-              <DeadlineCard title="Payable by 31 July" group={liabilities?.paymentDeadlines?.july} />
+            <div
+              style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 16 }}
+            >
+              <DeadlineCard
+                title="Payable by 31 January"
+                group={liabilities?.paymentDeadlines?.january}
+              />
+              <DeadlineCard
+                title="Payable by 31 July"
+                group={liabilities?.paymentDeadlines?.july}
+              />
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
               {(
@@ -510,12 +525,14 @@ export default function PortalDashboard() {
                   {biz.label}
                 </div>
                 {biz.periods.length === 0 ? (
-                  <p style={{ fontSize: 14, color: B.muted, margin: 0 }}>No periods for this business.</p>
+                  <p style={{ fontSize: 14, color: B.muted, margin: 0 }}>
+                    No periods for this business.
+                  </p>
                 ) : (
                   <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
                     <thead>
                       <tr style={{ borderBottom: `2px solid ${B.border}` }}>
-                        {['Period', 'Due date', 'Status'].map((h) => (
+                        {['Quarter', 'Due date', 'Status'].map((h) => (
                           <th
                             key={h}
                             style={{
@@ -534,26 +551,145 @@ export default function PortalDashboard() {
                       </tr>
                     </thead>
                     <tbody>
-                      {biz.periods.map((ob, oi) => (
-                        <tr
-                          key={`${biz.businessId}-${ob.periodKey ?? oi}`}
-                          style={{ borderBottom: `1px solid ${B.borderLight}` }}
-                        >
-                          <td style={{ padding: '10px 12px' }}>
-                            {formatDate(ob.periodStartDate)} to {formatDate(ob.periodEndDate)}
-                          </td>
-                          <td style={{ padding: '10px 12px' }}>{formatDate(ob.dueDate)}</td>
-                          <td style={{ padding: '10px 12px' }}>
-                            <StatusBadge status={ob.status} />
-                          </td>
-                        </tr>
-                      ))}
+                      {[...biz.periods]
+                        .sort((a, b) => a.periodEndDate.localeCompare(b.periodEndDate))
+                        .map((ob, oi) => (
+                          <tr
+                            key={`${biz.businessId}-${ob.periodKey ?? oi}`}
+                            style={{ borderBottom: `1px solid ${B.borderLight}` }}
+                          >
+                            <td style={{ padding: '10px 12px' }}>
+                              <span style={{ fontWeight: 700 }}>
+                                {ukQuarterFromPeriodEnd(ob.periodEndDate)}
+                              </span>
+                              <span style={{ color: B.muted, marginLeft: 10 }}>
+                                {fmtUkPeriodRange(ob.periodStartDate, ob.periodEndDate)}
+                              </span>
+                            </td>
+                            <td style={{ padding: '10px 12px' }}>{formatDate(ob.dueDate)}</td>
+                            <td style={{ padding: '10px 12px' }}>
+                              <StatusBadge status={ob.status} />
+                            </td>
+                          </tr>
+                        ))}
                     </tbody>
                   </table>
                 )}
               </div>
             ))}
           </div>
+        )}
+      </Card>
+
+      <Card title="Submitted figures">
+        {!me?.authorisedAt ? (
+          <p style={{ fontSize: 15, color: B.muted, margin: 0 }}>
+            Submitted income, expenses, and net figures will appear here once HMRC access is
+            granted.
+          </p>
+        ) : figures?.message && !(figures.businesses ?? []).length ? (
+          <p style={{ fontSize: 15, color: B.muted, margin: 0 }}>{figures.message}</p>
+        ) : (
+          <>
+            {figures?.taxYear ? (
+              <p style={{ fontSize: 13, color: B.muted, margin: '0 0 12px' }}>
+                Tax year {figures.taxYear}
+              </p>
+            ) : null}
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(3, 1fr)',
+                gap: 12,
+                marginBottom: (figures?.businesses ?? []).length ? 18 : 0,
+              }}
+            >
+              {(
+                [
+                  ['Income', figures?.totalIncome ?? 0],
+                  ['Expenses', figures?.totalExpenses ?? 0],
+                  [
+                    (figures?.netLoss ?? 0) > 0 ? 'Net loss' : 'Net profit',
+                    (figures?.netLoss ?? 0) > 0
+                      ? -(figures?.netLoss ?? 0)
+                      : (figures?.netProfit ?? 0),
+                  ],
+                ] as [string, number][]
+              ).map(([label, amount]) => (
+                <div
+                  key={label}
+                  style={{
+                    background: B.surface,
+                    borderRadius: 8,
+                    padding: '12px 14px',
+                    border: `1px solid ${B.border}`,
+                  }}
+                >
+                  <div style={{ fontSize: 12, color: B.muted, fontWeight: 600, marginBottom: 4 }}>
+                    {label}
+                  </div>
+                  <div style={{ fontSize: 18, fontWeight: 800, color: B.text }}>
+                    {formatSignedCurrency(amount)}
+                  </div>
+                </div>
+              ))}
+            </div>
+            {(figures?.businesses ?? []).length === 0 ? (
+              <p style={{ fontSize: 15, color: B.muted, margin: 0 }}>
+                No submitted figures found for this tax year yet.
+              </p>
+            ) : (
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
+                <thead>
+                  <tr style={{ borderBottom: `2px solid ${B.border}` }}>
+                    {['Business', 'Income', 'Expenses', 'Net'].map((h) => (
+                      <th
+                        key={h}
+                        style={{
+                          textAlign: h === 'Business' ? 'left' : 'right',
+                          padding: '8px 12px',
+                          fontSize: 12,
+                          color: B.muted,
+                          fontWeight: 700,
+                          textTransform: 'uppercase',
+                          letterSpacing: '0.5px',
+                        }}
+                      >
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {(figures?.businesses ?? []).map((biz) => {
+                    const name = biz.tradingName?.trim()
+                    const net = biz.netLoss > 0 ? -biz.netLoss : biz.netProfit
+                    return (
+                      <tr
+                        key={biz.businessId}
+                        style={{ borderBottom: `1px solid ${B.borderLight}` }}
+                      >
+                        <td style={{ padding: '10px 12px' }}>
+                          {name
+                            ? `${name} (${typeLabel(biz.typeOfBusiness)})`
+                            : typeLabel(biz.typeOfBusiness)}
+                        </td>
+                        <td style={{ padding: '10px 12px', textAlign: 'right' }}>
+                          {formatSignedCurrency(biz.totalIncome)}
+                        </td>
+                        <td style={{ padding: '10px 12px', textAlign: 'right' }}>
+                          {formatSignedCurrency(biz.totalExpenses)}
+                        </td>
+                        <td style={{ padding: '10px 12px', textAlign: 'right' }}>
+                          {formatSignedCurrency(net)}
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            )}
+          </>
         )}
       </Card>
     </div>
@@ -575,4 +711,19 @@ function formatDate(d?: string | null): string {
 
 function formatCurrency(amount?: number | null): string {
   return `£${Math.abs(amount ?? 0).toLocaleString('en-GB', { minimumFractionDigits: 2 })}`
+}
+
+function formatSignedCurrency(amount?: number | null): string {
+  const value = amount ?? 0
+  const formatted = `£${Math.abs(value).toLocaleString('en-GB', { minimumFractionDigits: 2 })}`
+  return value < 0 ? `-${formatted}` : formatted
+}
+
+function typeLabel(typeOfBusiness?: string): string {
+  const type = (typeOfBusiness ?? '').toLowerCase()
+  if (type.includes('self-employment')) return 'Self-employment'
+  if (type.includes('uk-property')) return 'UK property'
+  if (type.includes('foreign-property')) return 'Foreign property'
+  if (typeOfBusiness) return typeOfBusiness.replace(/-/g, ' ')
+  return 'Business'
 }

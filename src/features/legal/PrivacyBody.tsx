@@ -37,7 +37,7 @@ export default function PrivacyBody({ termsHref, cookiesHref }: Props) {
           <strong>As data processor:</strong> for the Client Data your firm provides to the Service,
           or retrieves through the Service via the HMRC API, about your own clients. Here, your firm
           is the controller and we only process that data on your documented instructions, under a
-          separate Data Processing Agreement. This is covered in section 7.
+          separate Data Processing Agreement. This is covered in section 8.
         </LegalP>
       </LegalSection>
 

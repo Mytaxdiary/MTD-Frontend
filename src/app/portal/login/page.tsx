@@ -5,6 +5,7 @@ import portalService from '@/services/portal.service'
 import { setPortalSessionCookie } from '@/lib/auth/portalTokenStorage'
 import B from '@/styles/theme'
 import LegalFooter from '@/components/ui/LegalFooter'
+import TurnstileWidget, { isTurnstileConfigured } from '@/components/auth/TurnstileWidget'
 
 export default function PortalLoginPage() {
   const router = useRouter()
@@ -14,10 +15,15 @@ export default function PortalLoginPage() {
   const [mfaCode, setMfaCode] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
+  const [captchaError, setCaptchaError] = useState('')
+  const [captchaReset, setCaptchaReset] = useState(0)
+  const captchaRequired = isTurnstileConfigured()
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError('')
+    setCaptchaError('')
     setLoading(true)
     try {
       if (mfaToken) {
@@ -32,19 +38,37 @@ export default function PortalLoginPage() {
         return
       }
 
-      const result = await portalService.login(email, password)
+      if (captchaRequired && !captchaToken) {
+        setCaptchaError('Please complete the CAPTCHA')
+        return
+      }
+
+      const result = await portalService.login(email, password, captchaToken ?? undefined)
       if (result.requiresMfa && result.mfaToken) {
         setMfaToken(result.mfaToken)
         return
       }
       setPortalSessionCookie()
       router.push('/portal/dashboard')
-    } catch {
+    } catch (err: unknown) {
+      const apiMessage =
+        typeof err === 'object' &&
+        err !== null &&
+        'response' in err &&
+        typeof (err as { response?: { data?: { message?: unknown } } }).response?.data?.message ===
+          'string'
+          ? (err as { response: { data: { message: string } } }).response.data.message
+          : ''
       setError(
-        mfaToken
-          ? 'Invalid code. Please try again.'
-          : 'Invalid email or password. Please try again.',
+        apiMessage ||
+          (mfaToken
+            ? 'Invalid code. Please try again.'
+            : 'Invalid email or password. Please try again.')
       )
+      if (!mfaToken) {
+        setCaptchaReset((n) => n + 1)
+        setCaptchaToken(null)
+      }
     } finally {
       setLoading(false)
     }
@@ -135,6 +159,19 @@ export default function PortalLoginPage() {
                   placeholder="Enter your password"
                 />
               </div>
+
+              <TurnstileWidget
+                resetSignal={captchaReset}
+                onToken={(token) => {
+                  setCaptchaToken(token)
+                  if (token) setCaptchaError('')
+                }}
+              />
+              {captchaError && (
+                <div style={{ fontSize: 12, color: B.redText, marginBottom: 12 }}>
+                  {captchaError}
+                </div>
+              )}
             </>
           ) : (
             <div style={{ marginBottom: 26 }}>

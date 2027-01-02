@@ -97,7 +97,7 @@ export default function TermsBody({ privacyHref }: Props) {
           items={[
             'Access to the Service is provided on a subscription basis. The applicable fees, billing frequency, and any usage limits are those set out on our pricing page or in your order at the time you subscribe.',
             'Fees are payable in advance by the payment methods we support and are processed by our payment provider, Stripe. You authorise us to charge your chosen payment method on each renewal date until your subscription is cancelled.',
-            'If a payment fails or is overdue, we may suspend access to the Service until payment is received, having given you notice and a reasonable opportunity to pay.',
+            'If a payment fails or is overdue, we will notify you and you will keep access to the Service for 7 days so you can update your payment method. If payment is still not received after those 7 days, we may suspend access until payment is received.',
             "We may change our fees by giving you at least 30 days' notice; changes take effect from your next renewal. If you do not accept a fee change, you may cancel before the renewal takes effect.",
             'Except where required by law or expressly stated otherwise, fees are non-refundable, including for partly used subscription periods.',
           ]}

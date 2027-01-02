@@ -35,6 +35,26 @@ export interface PortalObligationPeriod {
   periodKey?: string
 }
 
+export interface PortalSubmittedBusiness {
+  businessId: string
+  typeOfBusiness: string
+  tradingName?: string
+  totalIncome: number
+  totalExpenses: number
+  netProfit: number
+  netLoss: number
+}
+
+export interface PortalSubmittedFigures {
+  taxYear?: string
+  totalIncome?: number
+  totalExpenses?: number
+  netProfit?: number
+  netLoss?: number
+  businesses?: PortalSubmittedBusiness[]
+  message?: string
+}
+
 export interface PortalBusinessQuarterly {
   businessId: string
   typeOfBusiness: string
@@ -119,19 +139,23 @@ const portalService = {
     return res.data.data
   },
 
-  async login(email: string, password: string): Promise<PortalLoginResult> {
+  async login(email: string, password: string, captchaToken?: string): Promise<PortalLoginResult> {
     const res = await portalAxiosClient.post<{ data: PortalLoginResult }>('/portal/auth/login', {
       email,
       password,
+      ...(captchaToken ? { captchaToken } : {}),
     })
     return res.data.data
   },
 
   async verifyMfa(mfaToken: string, code: string): Promise<{ name: string }> {
-    const res = await portalAxiosClient.post<{ data: { name: string } }>('/portal/auth/mfa/verify', {
-      mfaToken,
-      code,
-    })
+    const res = await portalAxiosClient.post<{ data: { name: string } }>(
+      '/portal/auth/mfa/verify',
+      {
+        mfaToken,
+        code,
+      }
+    )
     return res.data.data
   },
 
@@ -173,7 +197,9 @@ const portalService = {
   },
 
   async getLiabilities(): Promise<PortalLiabilitiesResponse> {
-    const res = await portalAxiosClient.get<{ data: PortalLiabilitiesResponse }>('/portal/liabilities')
+    const res = await portalAxiosClient.get<{ data: PortalLiabilitiesResponse }>(
+      '/portal/liabilities'
+    )
     return res.data.data
   },
 
@@ -184,16 +210,8 @@ const portalService = {
     return res.data.data
   },
 
-  async getSubmissions(): Promise<{
-    taxYear?: string
-    totalIncome?: number
-    totalExpenses?: number
-    netProfit?: number
-    netLoss?: number
-    businesses?: unknown[]
-    message?: string
-  }> {
-    const res = await portalAxiosClient.get<{ data: Record<string, unknown> }>('/portal/submissions')
+  async getSubmissions(): Promise<PortalSubmittedFigures> {
+    const res = await portalAxiosClient.get<{ data: PortalSubmittedFigures }>('/portal/submissions')
     return res.data.data
   },
 
